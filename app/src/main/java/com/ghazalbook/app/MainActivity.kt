@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -27,6 +28,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+
+private sealed interface ListRow {
+    data class Header(val letter: String, val count: Int) : ListRow
+    data class Entry(val item: TocItem) : ListRow
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,9 +86,13 @@ fun GhazalBookApp(
     var books by remember { mutableStateOf<List<BookInfo>>(emptyList()) }
     var selectedTab by remember { mutableIntStateOf(0) } // 0=All, 1=Barawin, 2=Gyarwin
     var query by remember { mutableStateOf("") }
-    var selectedLetter by remember { mutableStateOf<String?>(null) }
+    var isAlphaMode by remember { mutableStateOf(false) } // false = ၁→၂၄၀, true = က→အ
+    var selectedChip by remember { mutableStateOf<String?>(null) }
     var showBookmarksOnly by remember { mutableStateOf(false) }
     var bookmarks by remember { mutableStateOf(store.getBookmarks()) }
+
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
 
     // Reader state
     var openBook by remember { mutableStateOf<BookInfo?>(null) }
@@ -115,28 +126,69 @@ fun GhazalBookApp(
         }
     }
 
-    val quickChips = remember {
-        listOf("က", "ခ", "ဂ", "စ", "ဆ", "ဇ", "တ", "ဒ", "န", "ပ", "ဖ", "ဘ", "မ", "ယ", "ရ", "လ", "ဝ", "ဟ", "အ", "ဒိုအာ", "နောက်ဆက်တွဲ", "လက်ရေးမူ")
+    val letterChips = remember {
+        listOf(
+            "က", "ခ", "ဂ", "စ", "ဆ", "ဇ", "တ", "ဒ", "န",
+            "ပ", "ဖ", "ဗ/ဘ", "မ", "ယ", "ရ/ရှ", "လ", "ဝ", "ဟ", "အ",
+            "ဒိုအာ", "နောက်ဆက်တွဲ", "လက်ရေးမူ"
+        )
     }
 
-    val filteredItems = remember(allItems, query, selectedLetter, showBookmarksOnly, bookmarks) {
-        allItems
-            .asSequence()
-            .filter { item ->
-                if (showBookmarksOnly && !bookmarks.contains(item.id)) return@filter false
-                if (selectedLetter != null) {
-                    val normChip = BurmeseSearchNormalizer.normalize(selectedLetter!!)
-                    val matchLetter = item.normalizedTitle.startsWith(normChip) ||
-                        item.normalizedSection.contains(normChip)
-                    if (!matchLetter) return@filter false
-                }
-                true
+    val isSearching = query.isNotBlank()
+
+    // Build displayed rows + header index map for instant Jump in က→အ mode
+    val (displayRows, headerIndexMap, totalCount) = remember(
+        allItems, query, isAlphaMode, selectedChip, showBookmarksOnly, bookmarks
+    ) {
+        val base = allItems.filter { item ->
+            if (showBookmarksOnly && !bookmarks.contains(item.id)) return@filter false
+            true
+        }
+
+        val activeChip = selectedChip
+        if (query.isNotBlank()) {
+            val matched = base
+                .map { it to BurmeseSearchNormalizer.scoreMatch(it, query) }
+                .filter { (_, score) -> score > 0 }
+                .sortedWith(
+                    compareByDescending<Pair<TocItem, Int>> { it.second }
+                        .thenBy { if (it.first.bookId == "barawin") 0 else 1 }
+                        .thenBy { it.first.number }
+                )
+                .map { ListRow.Entry(it.first) }
+            Triple(matched, emptyMap<String, Int>(), matched.size)
+        } else if (isAlphaMode && (activeChip == null || activeChip !in BurmeseSearchNormalizer.specialSections)) {
+            // Book TOC Alphabetical Grouped Mode (က -> အ) with Jump headers
+            val sorted = base.sortedWith(
+                compareBy<TocItem> { BurmeseSearchNormalizer.alphabetIndex(it.title) }
+                    .thenBy { if (it.bookId == "barawin") 0 else 1 }
+                    .thenBy { it.number }
+            )
+            val rows = mutableListOf<ListRow>()
+            val headerMap = mutableMapOf<String, Int>()
+            val grouped = sorted.groupBy { BurmeseSearchNormalizer.letterGroup(it.title) }
+            for (letter in BurmeseSearchNormalizer.alphabetOrder) {
+                val groupItems = grouped[letter] ?: continue
+                headerMap[letter] = rows.size
+                rows.add(ListRow.Header(letter, groupItems.size))
+                groupItems.forEach { rows.add(ListRow.Entry(it)) }
             }
-            .map { item -> item to BurmeseSearchNormalizer.scoreMatch(item, query) }
-            .filter { (_, score) -> score > 0 }
-            .sortedWith(compareByDescending<Pair<TocItem, Int>> { it.second }.thenBy { it.first.number })
-            .map { it.first }
-            .toList()
+            Triple(rows, headerMap, sorted.size)
+        } else {
+            // Numerical Mode (၁→၂၄၀) or Special Section Filter
+            val filtered = base.filter { item ->
+                when {
+                    activeChip == null -> true
+                    activeChip in BurmeseSearchNormalizer.specialSections ->
+                        item.section.contains(activeChip) || item.title.contains(activeChip)
+                    else -> BurmeseSearchNormalizer.letterGroup(item.title) == activeChip
+                }
+            }.sortedWith(
+                compareBy<TocItem> { if (it.bookId == "barawin") 0 else 1 }
+                    .thenBy { it.number }
+            )
+            Triple(filtered.map { ListRow.Entry(it) }, emptyMap<String, Int>(), filtered.size)
+        }
     }
 
     Scaffold(
@@ -146,7 +198,7 @@ fun GhazalBookApp(
                     Column {
                         Text("ဂဇလ်စာအုပ်", fontWeight = FontWeight.Bold, fontSize = 19.sp)
                         Text(
-                            text = "စုစုပေါင်း ${filteredItems.size} ပုဒ်",
+                            text = "စုစုပေါင်း $totalCount ပုဒ်",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -175,10 +227,15 @@ fun GhazalBookApp(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Instant Search Bar
+            // Instant Smart Myanmar Search Bar
             OutlinedTextField(
                 value = query,
-                onValueChange = { query = it },
+                onValueChange = { newText ->
+                    query = newText
+                    if (newText.isNotEmpty() && selectedChip != null) {
+                        selectedChip = null
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 6.dp),
@@ -199,38 +256,86 @@ fun GhazalBookApp(
             TabRow(selectedTabIndex = selectedTab) {
                 Tab(
                     selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
+                    onClick = {
+                        selectedTab = 0
+                        coroutineScope.launch { listState.scrollToItem(0) }
+                    },
                     text = { Text("အားလုံး", maxLines = 1) }
                 )
                 Tab(
                     selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
+                    onClick = {
+                        selectedTab = 1
+                        coroutineScope.launch { listState.scrollToItem(0) }
+                    },
                     text = { Text("ဗာရဝင်", maxLines = 1) }
                 )
                 Tab(
                     selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
+                    onClick = {
+                        selectedTab = 2
+                        coroutineScope.launch { listState.scrollToItem(0) }
+                    },
                     text = { Text("ဂျာရဝင်", maxLines = 1) }
                 )
             }
 
-            // Quick Alphabet / Section Filter Chips
+            // Single Clean Row: [၁→၂၄၀] [က→အ] + Alphabet & Section Chips
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                items(quickChips) { chip ->
-                    val isSelected = selectedLetter == chip
+                item {
+                    FilterChip(
+                        selected = !isAlphaMode && selectedChip == null && !isSearching,
+                        onClick = {
+                            isAlphaMode = false
+                            selectedChip = null
+                            query = ""
+                            coroutineScope.launch { listState.scrollToItem(0) }
+                        },
+                        label = { Text("၁→၂၄၀", fontWeight = FontWeight.SemiBold, fontSize = 13.sp) }
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = isAlphaMode && selectedChip == null && !isSearching,
+                        onClick = {
+                            isAlphaMode = true
+                            selectedChip = null
+                            query = ""
+                            coroutineScope.launch { listState.scrollToItem(0) }
+                        },
+                        label = { Text("က→အ", fontWeight = FontWeight.SemiBold, fontSize = 13.sp) }
+                    )
+                }
+                items(letterChips) { chip ->
+                    val isSpecial = chip in BurmeseSearchNormalizer.specialSections
+                    val isSelected = selectedChip == chip
                     FilterChip(
                         selected = isSelected,
-                        onClick = { selectedLetter = if (isSelected) null else chip },
+                        onClick = {
+                            query = ""
+                            if (isAlphaMode && !isSpecial) {
+                                // Jump straight to the letter header in က→အ mode
+                                selectedChip = null
+                                val targetIdx = headerIndexMap[chip]
+                                if (targetIdx != null) {
+                                    coroutineScope.launch { listState.animateScrollToItem(targetIdx) }
+                                }
+                            } else {
+                                // Filter strictly by starting letter or special section
+                                selectedChip = if (isSelected) null else chip
+                                coroutineScope.launch { listState.scrollToItem(0) }
+                            }
+                        },
                         label = { Text(chip, fontSize = 13.sp) }
                     )
                 }
             }
 
             // Results List
-            if (filteredItems.isEmpty()) {
+            if (displayRows.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = "ရှာဖွေမှုနှင့် ကိုက်ညီသော ဂဇလ်မတွေ့ပါ",
@@ -239,80 +344,123 @@ fun GhazalBookApp(
                 }
             } else {
                 LazyColumn(
+                    state = listState,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(filteredItems, key = { it.id }) { item ->
-                        val isSaved = bookmarks.contains(item.id)
-                        ElevatedCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    val targetBook = books.firstOrNull { it.id == item.bookId }
-                                    if (targetBook != null) {
-                                        openBook = targetBook
-                                        openPage = item.pdfPage
-                                        openTitle = "(${item.number}) ${item.title}"
-                                    }
-                                },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                    items(
+                        items = displayRows,
+                        key = { row ->
+                            when (row) {
+                                is ListRow.Header -> "hdr_${row.letter}"
+                                is ListRow.Entry -> row.item.id
+                            }
+                        }
+                    ) { row ->
+                        when (row) {
+                            is ListRow.Header -> {
                                 Surface(
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
                                     shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.size(44.dp)
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 6.dp, bottom = 2.dp)
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         Text(
-                                            text = item.number.toString(),
+                                            text = "(${row.letter})",
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 14.sp,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            fontSize = 16.sp,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                        Text(
+                                            text = "${row.count} ပုဒ်",
+                                            fontSize = 12.sp,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
                                         )
                                     }
                                 }
+                            }
+                            is ListRow.Entry -> {
+                                val item = row.item
+                                val isSaved = bookmarks.contains(item.id)
+                                ElevatedCard(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            val targetBook = books.firstOrNull { it.id == item.bookId }
+                                            if (targetBook != null) {
+                                                openBook = targetBook
+                                                openPage = item.pdfPage
+                                                openTitle = "(${item.number}) ${item.title}"
+                                            }
+                                        },
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            shape = RoundedCornerShape(10.dp),
+                                            modifier = Modifier.size(44.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = item.number.toString(),
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 14.sp,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                            }
+                                        }
 
-                                Spacer(Modifier.width(12.dp))
+                                        Spacer(Modifier.width(12.dp))
 
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = item.title,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 15.sp,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Spacer(Modifier.height(2.dp))
-                                    val meta = buildString {
-                                        append(item.bookTitle)
-                                        append(" • စာမျက်နှာ ")
-                                        append(item.bookPage)
-                                        if (item.section.isNotEmpty()) {
-                                            append(" • ")
-                                            append(item.section)
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = item.title,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 15.sp,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Spacer(Modifier.height(2.dp))
+                                            val meta = buildString {
+                                                append(item.bookTitle)
+                                                append(" • စာမျက်နှာ ")
+                                                append(item.bookPage)
+                                                if (item.section.isNotEmpty()) {
+                                                    append(" • ")
+                                                    append(item.section)
+                                                }
+                                            }
+                                            Text(
+                                                text = meta,
+                                                fontSize = 12.sp,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+
+                                        IconButton(onClick = { bookmarks = store.toggleBookmark(item.id) }) {
+                                            Icon(
+                                                imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                                                contentDescription = "Bookmark",
+                                                tint = if (isSaved) Color(0xFFD97706) else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
                                     }
-                                    Text(
-                                        text = meta,
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-
-                                IconButton(onClick = { bookmarks = store.toggleBookmark(item.id) }) {
-                                    Icon(
-                                        imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                                        contentDescription = "Bookmark",
-                                        tint = if (isSaved) Color(0xFFD97706) else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
                                 }
                             }
                         }
