@@ -9,26 +9,36 @@ import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.ConcurrentHashMap
 
 private data class CachedPage(
     val imageBitmap: ImageBitmap,
     val sizeKb: Int
 )
 
-class PdfRepository(private val context: Context) {
-    private val renderMutex = Mutex()
-    private var openAssetKey: String? = null
-    private var openPfd: ParcelFileDescriptor? = null
-    private var openRenderer: PdfRenderer? = null
+private class BookRendererHolder(
+    val pfd: ParcelFileDescriptor,
+    val renderer: PdfRenderer,
+    val mutex: Mutex = Mutex()
+)
 
-    private val defaultRenderWidthPx: Int =
+class PdfRepository(private val context: Context) {
+    private val holders = ConcurrentHashMap<String, BookRendererHolder>()
+    private val openMutex = Mutex()
+
+    private val fullRenderWidthPx: Int =
         context.resources.displayMetrics.widthPixels.coerceIn(720, 1200)
+    private val previewRenderWidthPx: Int =
+        (fullRenderWidthPx / 2).coerceIn(400, 560)
 
     private val pageCache = object : LruCache<String, CachedPage>(
         (Runtime.getRuntime().maxMemory() / 1024 / 3).toInt().coerceAtLeast(48 * 1024)
@@ -89,20 +99,23 @@ class PdfRepository(private val context: Context) {
     }
 
     /**
-     * Pre-copies PDF assets to cacheDir in background at startup so opening any Ghazal is 0ms instant.
+     * Pre-warms BOTH books in parallel on IO threads so switching books & opening any page is instant.
      */
     suspend fun warmUpBooks(books: List<BookInfo>) = withContext(Dispatchers.IO) {
-        for (book in books) {
-            getCachedPdfFile(book.assetFile)
-        }
-        books.firstOrNull()?.let { first ->
-            renderMutex.withLock { ensureRendererLocked(first.assetFile) }
+        coroutineScope {
+            books.map { book ->
+                async {
+                    getOrOpenHolder(book.assetFile)
+                }
+            }.awaitAll()
         }
     }
 
     private fun getCachedPdfFile(assetFile: String): File? {
-        val safeName = assetFile.replace("/", "_")
+        if (assetFile.contains("..") || assetFile.startsWith("/")) return null
+        val safeName = assetFile.replace(Regex("[^a-zA-Z0-9._-]"), "_")
         val outFile = File(context.cacheDir, safeName)
+        if (!outFile.canonicalPath.startsWith(context.cacheDir.canonicalPath)) return null
         val expectedSize = try {
             context.assets.openFd(assetFile).use { it.length }
         } catch (_: Exception) {
@@ -114,7 +127,7 @@ class PdfRepository(private val context: Context) {
         return try {
             context.assets.open(assetFile).use { input ->
                 FileOutputStream(outFile).use { output ->
-                    input.copyTo(output, bufferSize = 65536)
+                    input.copyTo(output, bufferSize = 131072)
                 }
             }
             outFile
@@ -123,36 +136,26 @@ class PdfRepository(private val context: Context) {
         }
     }
 
-    private fun ensureRendererLocked(assetFile: String): PdfRenderer? {
-        if (openAssetKey == assetFile && openRenderer != null) {
-            return openRenderer
-        }
-        try {
-            openRenderer?.close()
-            openPfd?.close()
-        } catch (_: Exception) {
-        }
-        openRenderer = null
-        openPfd = null
-        openAssetKey = null
-
-        val file = getCachedPdfFile(assetFile) ?: return null
-        return try {
-            val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-            val renderer = PdfRenderer(pfd)
-            openPfd = pfd
-            openRenderer = renderer
-            openAssetKey = assetFile
-            renderer
-        } catch (_: Exception) {
-            null
+    private suspend fun getOrOpenHolder(assetFile: String): BookRendererHolder? {
+        holders[assetFile]?.let { return it }
+        return openMutex.withLock {
+            holders[assetFile]?.let { return@withLock it }
+            val file = getCachedPdfFile(assetFile) ?: return@withLock null
+            try {
+                val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+                val renderer = PdfRenderer(pfd)
+                val holder = BookRendererHolder(pfd, renderer)
+                holders[assetFile] = holder
+                holder
+            } catch (_: Exception) {
+                null
+            }
         }
     }
 
     suspend fun getPageCount(assetFile: String): Int = withContext(Dispatchers.IO) {
-        renderMutex.withLock {
-            ensureRendererLocked(assetFile)?.pageCount ?: 0
-        }
+        val holder = getOrOpenHolder(assetFile) ?: return@withContext 0
+        holder.mutex.withLock { holder.renderer.pageCount }
     }
 
     fun getCachedImage(assetFile: String, pdfPage1Indexed: Int): ImageBitmap? {
@@ -160,19 +163,43 @@ class PdfRepository(private val context: Context) {
     }
 
     /**
-     * Single-allocation direct render into ImageBitmap matched to display width -> zero GC stutter at 120Hz+.
+     * Pass 1: Ultra-fast ~25ms preview (4x fewer pixels) for zero-spinner instant page appearance.
+     */
+    suspend fun renderFastPreview(assetFile: String, pdfPage1Indexed: Int): ImageBitmap? =
+        withContext(Dispatchers.IO) {
+            val cacheKey = "${assetFile}_$pdfPage1Indexed"
+            pageCache.get(cacheKey)?.let { return@withContext it.imageBitmap }
+            val holder = getOrOpenHolder(assetFile) ?: return@withContext null
+            holder.mutex.withLock {
+                pageCache.get(cacheKey)?.let { return@withLock it.imageBitmap }
+                val pageIdx = (pdfPage1Indexed - 1).coerceIn(0, holder.renderer.pageCount - 1)
+                holder.renderer.openPage(pageIdx).use { page ->
+                    val scale = (previewRenderWidthPx.toFloat() / page.width.coerceAtLeast(1))
+                        .coerceIn(0.6f, 1.5f)
+                    val w = (page.width * scale).toInt().coerceAtLeast(1)
+                    val h = (page.height * scale).toInt().coerceAtLeast(1)
+                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                    bmp.eraseColor(Color.WHITE)
+                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    bmp.prepareToDraw()
+                    bmp.asImageBitmap()
+                }
+            }
+        }
+
+    /**
+     * Pass 2: Full crisp HD render + off-thread GPU texture upload (prepareToDraw) cached in LRU.
      */
     suspend fun renderPage(assetFile: String, pdfPage1Indexed: Int): ImageBitmap? =
         withContext(Dispatchers.IO) {
             val cacheKey = "${assetFile}_$pdfPage1Indexed"
             pageCache.get(cacheKey)?.let { return@withContext it.imageBitmap }
-
-            renderMutex.withLock {
+            val holder = getOrOpenHolder(assetFile) ?: return@withContext null
+            holder.mutex.withLock {
                 pageCache.get(cacheKey)?.let { return@withLock it.imageBitmap }
-                val renderer = ensureRendererLocked(assetFile) ?: return@withLock null
-                val pageIdx = (pdfPage1Indexed - 1).coerceIn(0, renderer.pageCount - 1)
-                renderer.openPage(pageIdx).use { page ->
-                    val scale = (defaultRenderWidthPx.toFloat() / page.width.coerceAtLeast(1))
+                val pageIdx = (pdfPage1Indexed - 1).coerceIn(0, holder.renderer.pageCount - 1)
+                holder.renderer.openPage(pageIdx).use { page ->
+                    val scale = (fullRenderWidthPx.toFloat() / page.width.coerceAtLeast(1))
                         .coerceIn(1.0f, 2.5f)
                     val w = (page.width * scale).toInt().coerceAtLeast(1)
                     val h = (page.height * scale).toInt().coerceAtLeast(1)
@@ -188,13 +215,13 @@ class PdfRepository(private val context: Context) {
         }
 
     fun close() {
-        try {
-            openRenderer?.close()
-            openPfd?.close()
-        } catch (_: Exception) {
+        for ((_, holder) in holders) {
+            try {
+                holder.renderer.close()
+                holder.pfd.close()
+            } catch (_: Exception) {
+            }
         }
-        openRenderer = null
-        openPfd = null
-        openAssetKey = null
+        holders.clear()
     }
 }

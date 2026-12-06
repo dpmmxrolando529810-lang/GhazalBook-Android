@@ -1,7 +1,5 @@
 package com.ghazalbook.app
 
-import android.content.Context
-import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -51,20 +49,12 @@ private val BookmarkGold = Color(0xFFD97706)
 
 class MainActivity : ComponentActivity() {
     private lateinit var repo: PdfRepository
-    private var displayManager: DisplayManager? = null
-    private val displayListener = object : DisplayManager.DisplayListener {
-        override fun onDisplayAdded(displayId: Int) = requestMaxRefreshRate()
-        override fun onDisplayRemoved(displayId: Int) = requestMaxRefreshRate()
-        override fun onDisplayChanged(displayId: Int) = requestMaxRefreshRate()
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        window.decorView.filterTouchesWhenObscured = true
         requestMaxRefreshRate()
-        displayManager = (getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)?.also {
-            it.registerDisplayListener(displayListener, null)
-        }
 
         repo = PdfRepository(applicationContext)
         val store = BookmarkStore(applicationContext)
@@ -102,40 +92,15 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Auto-locks to the active display's real hardware maximum refresh rate
-     * (60Hz / 90Hz / 120Hz / 144Hz / 165Hz / 185Hz / 240Hz+) on Android 6.0 -> 17+.
+     * Enables Android 15/16/17+ ARR Touch Boost & HIGH frame rate without triggering
+     * HyperOS/MIUI's legacy "Based on app settings" 60Hz fallback trap.
      */
-    @Suppress("DEPRECATION")
     private fun requestMaxRefreshRate() {
         try {
             if (Build.VERSION.SDK_INT >= 35) {
                 window.setFrameRateBoostOnTouchEnabled(true)
                 window.setFrameRatePowerSavingsBalanced(false)
                 window.decorView.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val activeDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    display
-                } else {
-                    windowManager.defaultDisplay
-                } ?: return
-                val currentMode = activeDisplay.mode
-                val bestMode = activeDisplay.supportedModes
-                    .filter {
-                        it.physicalWidth == currentMode.physicalWidth &&
-                            it.physicalHeight == currentMode.physicalHeight
-                    }
-                    .maxByOrNull { it.refreshRate }
-                if (bestMode != null) {
-                    val params = window.attributes
-                    if (params.preferredDisplayModeId != bestMode.modeId ||
-                        params.preferredRefreshRate != bestMode.refreshRate
-                    ) {
-                        params.preferredDisplayModeId = bestMode.modeId
-                        params.preferredRefreshRate = bestMode.refreshRate
-                        window.attributes = params
-                    }
-                }
             }
         } catch (_: Exception) {
         }
@@ -146,17 +111,8 @@ class MainActivity : ComponentActivity() {
         requestMaxRefreshRate()
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) requestMaxRefreshRate()
-    }
-
     override fun onDestroy() {
         super.onDestroy()
-        try {
-            displayManager?.unregisterDisplayListener(displayListener)
-        } catch (_: Exception) {
-        }
         if (::repo.isInitialized) {
             repo.close()
         }

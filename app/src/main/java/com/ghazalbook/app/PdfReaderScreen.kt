@@ -291,7 +291,12 @@ fun PdfReaderScreen(
 
                     LaunchedEffect(book.assetFile, pageNum) {
                         if (pageImg == null) {
-                            pageImg = pdfRepository.renderPage(book.assetFile, pageNum)
+                            // Pass 1: ~25ms instant preview so page appears immediately with zero spinner wait
+                            val preview = pdfRepository.renderFastPreview(book.assetFile, pageNum)
+                            if (preview != null) pageImg = preview
+                            // Pass 2: Crisp HD upgrade in-place (cached in LRU)
+                            val fullHd = pdfRepository.renderPage(book.assetFile, pageNum)
+                            if (fullHd != null) pageImg = fullHd
                         }
                     }
 

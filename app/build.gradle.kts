@@ -9,11 +9,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.ghazalbook.app"
+        applicationId = "com.ghazalbook.reader"
         minSdk = 21
         targetSdk = 35
-        versionCode = 10
-        versionName = "3.0.0"
+        versionCode = 13
+        versionName = "3.3.0"
     }
 
     signingConfigs {

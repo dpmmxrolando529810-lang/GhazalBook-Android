@@ -1,7 +1,9 @@
-const CACHE_NAME = 'ghazalbook-pwa-v3.0.0';
+const CACHE_NAME = 'ghazalbook-pwa-v3.2.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './style.css',
+  './app.js',
   './manifest.json',
   './toc.json'
 ];
@@ -48,6 +50,7 @@ async function serveRangeFromCache(req, cachedResp) {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (new URL(req.url).origin !== self.location.origin) return;
 
   // For HTTP Range requests (PDF.js instant 256KB byte-range streaming):
   // serve 0ms 206 slice if already cached offline, else go direct to CDN without blocking!
