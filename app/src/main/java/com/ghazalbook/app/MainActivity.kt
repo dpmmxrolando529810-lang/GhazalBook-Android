@@ -326,7 +326,7 @@ private fun TocBrowserPane(
     val bookmarkFilterKey = if (showBookmarksOnly) bookmarks else null
     val computedState by produceState(
         initialValue = Triple(emptyList<ListRow>(), emptyMap<String, Int>(), allItems.size),
-        allItems, query, isAlphaMode, selectedChip, showBookmarksOnly, bookmarkFilterKey
+        keys = arrayOf(allItems, query, isAlphaMode, selectedChip, showBookmarksOnly, bookmarkFilterKey)
     ) {
         value = withContext(Dispatchers.Default) {
             val base = if (showBookmarksOnly) {
