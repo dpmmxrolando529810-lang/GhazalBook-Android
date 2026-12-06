@@ -1,3 +1,15 @@
+// 0.1s WebP Image Mode: auto-detects WebP support + web/pages/manifest.json
+let webpManifest = null;
+let supportsWebP = false;
+(function checkWebP(){
+  try {
+    var c = document.createElement('canvas');
+    if (c.toDataURL && c.toDataURL('image/webp').indexOf('data:image/webp') === 0) {
+      supportsWebP = true;
+    }
+  } catch (e) {}
+})();
+
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
 // Auto Dual-Engine PDF.js Loader: Modern v3 (iOS 13+/Android/Desktop) + Legacy v2.6.347 ES5 Fallback (iOS 11.3-12.x)
 const isLegacyEngine = (typeof Promise === 'undefined' || typeof Promise.allSettled !== 'function' || typeof ResizeObserver === 'undefined');
@@ -176,17 +188,7 @@ function paintChunks(cont, chunks){
   });
 }
 
-// 0.1s WebP Image Mode: auto-detects WebP support + web/pages/manifest.json
-let webpManifest = null;
-let supportsWebP = false;
-(function checkWebP(){
-  try {
-    var c = document.createElement('canvas');
-    if (c.toDataURL && c.toDataURL('image/webp').indexOf('data:image/webp') === 0) {
-      supportsWebP = true;
-    }
-  } catch (e) {}
-})();
+// WebP check initialized at top of app.js
 const webpPreloadCache = new Map();
 function webpPageUrl(bookId, num){
   const safeId = String(bookId).replace(/[^a-zA-Z0-9_-]/g, '');
@@ -401,7 +403,7 @@ document.getElementById('wakeBtn').onclick = async ()=>{
   else { wakeLock = await navigator.wakeLock.request('screen'); document.getElementById('wakeBtn').style.opacity='1'; }
 };
 
-fetch('./toc.json').then(r=>r.json()).then(data=>{
+fetch('./toc.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(data){
   books = data.books;
   allItems = [];
   books.forEach(function(b, idx){
