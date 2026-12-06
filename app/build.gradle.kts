@@ -12,8 +12,8 @@ android {
         applicationId = "com.ghazalbook.app"
         minSdk = 21
         targetSdk = 35
-        versionCode = 9
-        versionName = "2.7.0"
+        versionCode = 10
+        versionName = "3.0.0"
     }
 
     signingConfigs {
@@ -68,7 +68,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.04.01")
+    val composeBom = platform("androidx.compose:compose-bom:2025.05.00")
     implementation(composeBom)
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.9.3")

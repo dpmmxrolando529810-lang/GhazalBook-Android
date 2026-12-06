@@ -4,6 +4,7 @@ import android.content.Context
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -28,8 +29,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.FrameRateCategory
-import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -110,7 +109,9 @@ class MainActivity : ComponentActivity() {
     private fun requestMaxRefreshRate() {
         try {
             if (Build.VERSION.SDK_INT >= 35) {
-                window.frameRateBoostOnTouchEnabled = true
+                window.setFrameRateBoostOnTouchEnabled(true)
+                window.setFrameRatePowerSavingsBalanced(false)
+                window.decorView.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 val activeDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -520,7 +521,6 @@ private fun TocBrowserPane(
             } else {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.preferredFrameRate(FrameRateCategory.High),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {

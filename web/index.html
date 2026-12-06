@@ -139,7 +139,7 @@ function ensurePdfJs(){
   });
   return pdfReadyPromise;
 }
-ensurePdfJs().catch(function(){});
+if (!supportsWebP) { ensurePdfJs().catch(function(){}); }
 
 const MY_DIGITS = {'၀':'0','၁':'1','၂':'2','၃':'3','၄':'4','၅':'5','၆':'6','၇':'7','၈':'8','၉':'9'};
 const ALPHA_ORDER = ["က","ခ","ဂ","စ","ဆ","ဇ","တ","ဒ","န","ပ","ဖ","ဗ/ဘ","မ","ယ","ရ/ရှ","လ","ဝ","ဟ","အ","အခြား"];
@@ -270,6 +270,37 @@ function paintChunks(cont, chunks){
   });
 }
 
+// 0.1s WebP Image Mode: auto-detects WebP support + web/pages/manifest.json
+let webpManifest = null;
+let supportsWebP = false;
+(function checkWebP(){
+  try {
+    var c = document.createElement('canvas');
+    if (c.toDataURL && c.toDataURL('image/webp').indexOf('data:image/webp') === 0) {
+      supportsWebP = true;
+    }
+  } catch (e) {}
+})();
+const webpPreloadCache = new Map();
+function webpPageUrl(bookId, num){
+  const s = String(num);
+  const pad = s.length === 1 ? '00' + s : (s.length === 2 ? '0' + s : s);
+  return './pages/' + bookId + '/' + pad + '.webp';
+}
+function preloadWebpPage(bookId, num){
+  if (!webpManifest || !webpManifest[bookId] || num < 1 || num > webpManifest[bookId]) return;
+  const key = bookId + '_' + num;
+  if (webpPreloadCache.has(key)) return;
+  const url = webpPageUrl(bookId, num);
+  const im = new Image();
+  im.decoding = 'async';
+  im.src = url;
+  if (webpPreloadCache.size >= 30) {
+    webpPreloadCache.delete(webpPreloadCache.keys().next().value);
+  }
+  webpPreloadCache.set(key, im);
+}
+
 const pdfDocPromises = {};
 function loadPdfDoc(book){
   if (pdfDocs[book.id]) return Promise.resolve(pdfDocs[book.id]);
@@ -301,6 +332,11 @@ async function openReader(bookId, pageNum, title){
   document.getElementById('readerTitle').textContent = title;
   document.getElementById('readerPane').classList.add('active');
   if (window.innerWidth < 768) document.getElementById('tocPane').style.display='none';
+  if (supportsWebP && webpManifest && webpManifest[bookId]) {
+    totalPages = webpManifest[bookId];
+    renderPdfPage(currentPage);
+    return;
+  }
   if (!pdfDocs[bookId]){
     document.getElementById('readerSub').textContent = 'PDF ဖွင့်နေသည်...';
     await loadPdfDoc(book);
@@ -345,19 +381,40 @@ async function _doRasterizePage(bookId, num, key){
 }
 
 async function renderPdfPage(num){
-  if (!currentBook || !pdfDocs[currentBook.id]) return;
-  currentPage = Math.max(1, Math.min(num, totalPages));
+  if (!currentBook) return;
   const bId = currentBook.id;
+  const useWebP = !!(supportsWebP && webpManifest && webpManifest[bId]);
+  if (!useWebP && !pdfDocs[bId]) return;
+  currentPage = Math.max(1, Math.min(num, totalPages));
   document.getElementById('pageLabel').textContent = `${currentPage} / ${totalPages}`;
-  document.getElementById('readerSub').textContent = `${currentBook.title} • PDF ${currentPage} / ${totalPages}`;
+  document.getElementById('readerSub').textContent = `${currentBook.title} • စာမျက်နှာ ${currentPage} / ${totalPages}`;
   const img = document.getElementById('pdfImg');
-  const url = await rasterizePage(bId, currentPage);
-  if (currentBook.id === bId) {
+  const wrap = document.getElementById('canvasWrap');
+  if (wrap) wrap.scrollTop = 0;
+
+  if (useWebP) {
+    const url = webpPageUrl(bId, currentPage);
     img.src = url;
-    if (img.decode) { await img.decode().catch(()=>{}); }
+    if (img.decode) { await img.decode().catch(function(){}); }
+    if (currentBook && currentBook.id === bId) {
+      img.style.display = 'block';
+    }
+    const runIdle = window.requestIdleCallback || function(cb){ return setTimeout(cb, 30); };
+    runIdle(function(){
+      preloadWebpPage(bId, currentPage + 1);
+      preloadWebpPage(bId, currentPage - 1);
+      preloadWebpPage(bId, currentPage + 2);
+      preloadWebpPage(bId, currentPage - 2);
+    });
+    return;
+  }
+
+  const url = await rasterizePage(bId, currentPage);
+  if (currentBook && currentBook.id === bId) {
+    img.src = url;
+    if (img.decode) { await img.decode().catch(function(){}); }
     img.style.display = 'block';
   }
-  // Idle-scheduled prefetch so background rasterization NEVER steals a frame from 60Hz-240Hz scrolling
   const runIdle = window.requestIdleCallback || function(cb){ return setTimeout(cb, 70); };
   runIdle(function(){
     if (currentPage < totalPages) rasterizePage(bId, currentPage + 1).catch(function(){});
@@ -450,10 +507,21 @@ fetch('./toc.json').then(r=>r.json()).then(data=>{
   });
   allItems.forEach(function(x){ x.html = cardHtml(x); itemById.set(x.id, x); });
   renderChips(); renderList();
-  // Silently pre-open tiny PDF XRef headers (~256KB) in idle time so tapping ANY Ghazal is instant!
-  const warmIdle = window.requestIdleCallback || function(cb){ return setTimeout(cb, 400); };
-  warmIdle(function(){
-    books.forEach(function(b){ loadPdfDoc(b).catch(function(){}); });
+  // Check 0.1s WebP Image Mode manifest first; fallback to PDF.js pre-warm only if WebP unavailable
+  fetch('./pages/manifest.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(m){
+    if (m && supportsWebP) {
+      webpManifest = m;
+    } else {
+      const warmIdle = window.requestIdleCallback || function(cb){ return setTimeout(cb, 400); };
+      warmIdle(function(){
+        books.forEach(function(b){ loadPdfDoc(b).catch(function(){}); });
+      });
+    }
+  }).catch(function(){
+    const warmIdle = window.requestIdleCallback || function(cb){ return setTimeout(cb, 400); };
+    warmIdle(function(){
+      books.forEach(function(b){ loadPdfDoc(b).catch(function(){}); });
+    });
   });
 });
 </script>

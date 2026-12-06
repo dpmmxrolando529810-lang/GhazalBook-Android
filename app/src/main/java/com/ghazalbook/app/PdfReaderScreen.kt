@@ -27,8 +27,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.FrameRateCategory
-import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -282,9 +280,7 @@ fun PdfReaderScreen(
                     state = pagerState,
                     beyondViewportPageCount = 2,
                     userScrollEnabled = activeZoomScale <= 1.05f,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .preferredFrameRate(FrameRateCategory.High)
+                    modifier = Modifier.fillMaxSize()
                 ) { pageIndex ->
                     val pageNum = pageIndex + 1
                     var pageImg by remember(book.assetFile, pageNum) {
