@@ -1,0 +1,6 @@
+PDF ၂ ဖိုင်ကို ဤဖိုဒါ (app/src/main/assets/books/) ထဲတွင် အောက်ပါအမည်အတိုင်း ပြောင်း၍ ထည့်ပါ:
+
+1. ဗာရဝင်ဂဇလ်များ(24-07-2022).pdf  --->  barawin.pdf
+2. ဂျာရဝင်ဂဇလ်25-10-2022.pdf       --->  gyarwin.pdf
+
+(PDF ဖိုင်များ ထည့်ပြီးပါက GitHub Actions > Build Release APK ကို Run လိုက်ရုံဖြင့် 100% Offline APK ထွက်လာပါမည်။)
