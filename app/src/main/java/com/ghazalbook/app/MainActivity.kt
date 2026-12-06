@@ -96,13 +96,26 @@ class MainActivity : ComponentActivity() {
      * HyperOS/MIUI's legacy "Based on app settings" 60Hz fallback trap.
      */
     private fun requestMaxRefreshRate() {
-        try {
-            if (Build.VERSION.SDK_INT >= 35) {
-                window.setFrameRateBoostOnTouchEnabled(true)
-                window.setFrameRatePowerSavingsBalanced(false)
-                window.decorView.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH)
+        if (Build.VERSION.SDK_INT >= 35) {
+            try {
+                window.javaClass
+                    .getMethod("setFrameRateBoostOnTouchEnabled", Boolean::class.javaPrimitiveType)
+                    .invoke(window, true)
+            } catch (_: Throwable) {
             }
-        } catch (_: Exception) {
+            try {
+                window.javaClass
+                    .getMethod("setFrameRatePowerSavingsBalanced", Boolean::class.javaPrimitiveType)
+                    .invoke(window, false)
+            } catch (_: Throwable) {
+            }
+            try {
+                val dv = window.decorView
+                View::class.java
+                    .getMethod("setRequestedFrameRate", Float::class.javaPrimitiveType)
+                    .invoke(dv, -4.0f) // View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
+            } catch (_: Throwable) {
+            }
         }
     }
 
