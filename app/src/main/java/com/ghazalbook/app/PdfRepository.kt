@@ -75,7 +75,12 @@ class PdfRepository(private val context: Context) {
     private fun getCachedPdfFile(assetFile: String): File? {
         val safeName = assetFile.replace("/", "_")
         val outFile = File(context.cacheDir, safeName)
-        if (outFile.exists() && outFile.length() > 1024) {
+        val expectedSize = try {
+            context.assets.openFd(assetFile).use { it.length }
+        } catch (_: Exception) {
+            -1L
+        }
+        if (outFile.exists() && outFile.length() > 1024 && (expectedSize <= 0L || outFile.length() == expectedSize)) {
             return outFile
         }
         return try {

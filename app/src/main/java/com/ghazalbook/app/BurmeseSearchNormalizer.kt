@@ -11,7 +11,7 @@ object BurmeseSearchNormalizer {
         '၀' to '0', '၁' to '1', '၂' to '2', '၃' to '3', '၄' to '4',
         '၅' to '5', '၆' to '6', '၇' to '7', '၈' to '8', '၉' to '9'
     )
-    private val stripChars = setOf('(', ')', '-', '_', '.', ',', '။', '၊', '/', '"', ''')
+    private val stripChars = setOf('(', ')', '-', '_', '.', ',', '။', '၊', '/', '"', Char(39))
 
     fun normalize(input: String): String {
         val sb = StringBuilder(input.length)
