@@ -1,0 +1,9 @@
+{
+  "name": "ဂဇလ်စာအုပ် (GhazalBook)",
+  "short_name": "ဂဇလ်စာအုပ်",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#047857",
+  "description": "100% Offline Burmese Ghazal Book Reader for iPhone, iPad, Android & Desktop"
+}

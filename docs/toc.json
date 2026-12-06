@@ -1,0 +1,3751 @@
+{
+  "version": 1,
+  "books": [
+    {
+      "id": "barawin",
+      "title": "ဗာရဝင်ဂဇလ်များ",
+      "subtitle": "ဂဇလ် (၂၀၁) ပုဒ် • စာမျက်နှာ ၁၂၃",
+      "assetFile": "books/barawin.pdf",
+      "totalPages": 123,
+      "items": [
+        {
+          "id": "barawin_1",
+          "number": 1,
+          "title": "အန်တယာဟဗီဗီ",
+          "section": "",
+          "bookPage": 1,
+          "pdfPage": 11
+        },
+        {
+          "id": "barawin_2",
+          "number": 2,
+          "title": "ဆွလ်လလ်အေလာ ဟို့အလန်",
+          "section": "",
+          "bookPage": 1,
+          "pdfPage": 11
+        },
+        {
+          "id": "barawin_3",
+          "number": 3,
+          "title": "ဖွကီရီ",
+          "section": "အသံ - ပီလူး",
+          "bookPage": 2,
+          "pdfPage": 12
+        },
+        {
+          "id": "barawin_4",
+          "number": 4,
+          "title": "ဗုလ်ဗုလ်လေ့",
+          "section": "ဂဇလ် ဟာဖွစ်ဇ်",
+          "bookPage": 3,
+          "pdfPage": 13
+        },
+        {
+          "id": "barawin_5",
+          "number": 5,
+          "title": "အစ်အစ်ရှ်ကေ့ယာရို",
+          "section": "ဂဇလ် ဧဖွရီ",
+          "bookPage": 4,
+          "pdfPage": 14
+        },
+        {
+          "id": "barawin_6",
+          "number": 6,
+          "title": "မာဂျာမေ ဟကီကတ်တေ့ခွတ်",
+          "section": "ဂဇလ် ဘာကီ",
+          "bookPage": 5,
+          "pdfPage": 15
+        },
+        {
+          "id": "barawin_7",
+          "number": 7,
+          "title": "ဂဟေမဂျနွန် ဂဟေလိုင်လာ",
+          "section": "",
+          "bookPage": 5,
+          "pdfPage": 15
+        },
+        {
+          "id": "barawin_8",
+          "number": 8,
+          "title": "ယေဟီ ဂျန္နတ်မေ ဂျာနေကဇီနာ ဟိုင်မေရေ",
+          "section": "",
+          "bookPage": 6,
+          "pdfPage": 16
+        },
+        {
+          "id": "barawin_9",
+          "number": 9,
+          "title": "ယာရပ်ဗစမာ အောလ္လာ",
+          "section": "",
+          "bookPage": 6,
+          "pdfPage": 16
+        },
+        {
+          "id": "barawin_10",
+          "number": 10,
+          "title": "အိုင်ကျဲဟ်ရယေ ဇီဗာ",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 7,
+          "pdfPage": 17
+        },
+        {
+          "id": "barawin_11",
+          "number": 11,
+          "title": "အိုင်ဟွတ်စနေ အဇလ်နူရေ့ခိုဒါ",
+          "section": "",
+          "bookPage": 7,
+          "pdfPage": 17
+        },
+        {
+          "id": "barawin_12",
+          "number": 12,
+          "title": "ရဟမေအာလမ်ခိုင်ရူလ် ဗရှရ်",
+          "section": "",
+          "bookPage": 8,
+          "pdfPage": 18
+        },
+        {
+          "id": "barawin_13",
+          "number": 13,
+          "title": "ယာရစူလုလ္လာ စလာမွန်အလိုင်",
+          "section": "",
+          "bookPage": 8,
+          "pdfPage": 18
+        },
+        {
+          "id": "barawin_14",
+          "number": 14,
+          "title": "ဆွလာတုလ္လာဟေ့ အလလ်",
+          "section": "ဂဇလ် စအ်ဒီ",
+          "bookPage": 9,
+          "pdfPage": 19
+        },
+        {
+          "id": "barawin_15",
+          "number": 15,
+          "title": "အတ်ဆွလာတို့အလာ",
+          "section": "",
+          "bookPage": 10,
+          "pdfPage": 20
+        },
+        {
+          "id": "barawin_16",
+          "number": 16,
+          "title": "အိုင်တာဂျေမုရ်စင်လ်",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 12,
+          "pdfPage": 22
+        },
+        {
+          "id": "barawin_17",
+          "number": 17,
+          "title": "မရ်ဟာဗာ တွန်ပေလာခွန်",
+          "section": "ဂဇလ် ဗဒရ် - ချစ်တီသံ",
+          "bookPage": 12,
+          "pdfPage": 22
+        },
+        {
+          "id": "barawin_18",
+          "number": 18,
+          "title": "တအာလောင်ဗေ့နာ",
+          "section": "",
+          "bookPage": 12,
+          "pdfPage": 22
+        },
+        {
+          "id": "barawin_19",
+          "number": 19,
+          "title": "ရစူလေစွတ်ဗဟာန်",
+          "section": "",
+          "bookPage": 14,
+          "pdfPage": 24
+        },
+        {
+          "id": "barawin_20",
+          "number": 20,
+          "title": "ယာမိုဟမ္မဒ် စိုက်ယေဒေနာတွန်မ်",
+          "section": "",
+          "bookPage": 14,
+          "pdfPage": 24
+        },
+        {
+          "id": "barawin_21",
+          "number": 21,
+          "title": "ဂီစူယေမွတ်တဖွာ",
+          "section": "",
+          "bookPage": 15,
+          "pdfPage": 25
+        },
+        {
+          "id": "barawin_22",
+          "number": 22,
+          "title": "ဟင့်စေ အပ္ပနာ မဒီနာကို",
+          "section": "",
+          "bookPage": 15,
+          "pdfPage": 25
+        },
+        {
+          "id": "barawin_23",
+          "number": 23,
+          "title": "ရှိုင်ဒါဟွန်ဒေလို",
+          "section": "ဂဇလ် တွိုင်ရှ်",
+          "bookPage": 15,
+          "pdfPage": 25
+        },
+        {
+          "id": "barawin_24",
+          "number": 24,
+          "title": "ရှာနေဂျနာဗေ စရ်ဒါရေ့အာလမ်",
+          "section": "ဂဇလ် ဝဇီရ်",
+          "bookPage": 16,
+          "pdfPage": 26
+        },
+        {
+          "id": "barawin_25",
+          "number": 25,
+          "title": "အစ်ရှ်ကလဂါအိုစေယာရစေ",
+          "section": "ဂဇလ် ဇွာမင်န်အလီ",
+          "bookPage": 17,
+          "pdfPage": 27
+        },
+        {
+          "id": "barawin_26",
+          "number": 26,
+          "title": "အစ်ရှ်ကေအဟမဒ်",
+          "section": "ဂဇလ် ကိုင်ဖွီ",
+          "bookPage": 18,
+          "pdfPage": 28
+        },
+        {
+          "id": "barawin_27",
+          "number": 27,
+          "title": "ပယမ်ဗရ်ကရောင်",
+          "section": "ဘောပီ - ဂဇလ် ကိုင်ဖွီ",
+          "bookPage": 18,
+          "pdfPage": 28
+        },
+        {
+          "id": "barawin_28",
+          "number": 28,
+          "title": "မေရေမောင်လာကီ",
+          "section": "",
+          "bookPage": 19,
+          "pdfPage": 29
+        },
+        {
+          "id": "barawin_29",
+          "number": 29,
+          "title": "ဒရ်ဒဒင်လ်ကီ ဟိုင်ဒဝါ",
+          "section": "",
+          "bookPage": 20,
+          "pdfPage": 30
+        },
+        {
+          "id": "barawin_30",
+          "number": 30,
+          "title": "အွတ်စပရ်ဖွေဒါဟွန်",
+          "section": "",
+          "bookPage": 20,
+          "pdfPage": 30
+        },
+        {
+          "id": "barawin_31",
+          "number": 31,
+          "title": "ဒရ်ဗာရိုမေ ဒရ်ဗာရဟိုင်",
+          "section": "",
+          "bookPage": 20,
+          "pdfPage": 30
+        },
+        {
+          "id": "barawin_32",
+          "number": 32,
+          "title": "နာမေ့အဟမ္မဒ်ကီ",
+          "section": "",
+          "bookPage": 21,
+          "pdfPage": 31
+        },
+        {
+          "id": "barawin_33",
+          "number": 33,
+          "title": "ကဟိုယာရို",
+          "section": "ဂဇလ် ဗဒရ် - ဒါဒရာ",
+          "bookPage": 21,
+          "pdfPage": 31
+        },
+        {
+          "id": "barawin_34",
+          "number": 34,
+          "title": "အုလ်ဖွပ်တဟိုင်",
+          "section": "",
+          "bookPage": 22,
+          "pdfPage": 32
+        },
+        {
+          "id": "barawin_35",
+          "number": 35,
+          "title": "မေရေအာကာ ကမ္မလီဝါ",
+          "section": "",
+          "bookPage": 23,
+          "pdfPage": 33
+        },
+        {
+          "id": "barawin_36",
+          "number": 36,
+          "title": "ဆွဗာမစူယေ",
+          "section": "ဂဇလ် နေဇာမွတ်ဒီးန်",
+          "bookPage": 23,
+          "pdfPage": 33
+        },
+        {
+          "id": "barawin_37",
+          "number": 37,
+          "title": "ဝိုကအ်ဗေကကအ်ဗာ",
+          "section": "",
+          "bookPage": 24,
+          "pdfPage": 34
+        },
+        {
+          "id": "barawin_38",
+          "number": 38,
+          "title": "အာကေဒွန္နယာ မေစဗီ",
+          "section": "",
+          "bookPage": 24,
+          "pdfPage": 34
+        },
+        {
+          "id": "barawin_39",
+          "number": 39,
+          "title": "လာအေလာဟ အစ်လောက်လာ",
+          "section": "",
+          "bookPage": 25,
+          "pdfPage": 35
+        },
+        {
+          "id": "barawin_40",
+          "number": 40,
+          "title": "မိုင်ဟွန်ဘိုကာရန်တို",
+          "section": "",
+          "bookPage": 25,
+          "pdfPage": 35
+        },
+        {
+          "id": "barawin_41",
+          "number": 41,
+          "title": "အဇလ်ဟီစေ့ ဟိုတွန်မဟဗူး",
+          "section": "",
+          "bookPage": 26,
+          "pdfPage": 36
+        },
+        {
+          "id": "barawin_42",
+          "number": 42,
+          "title": "ဆွလဝပ်စလာမ် ဆွလဝပ်တို့စလာမ်",
+          "section": "",
+          "bookPage": 27,
+          "pdfPage": 37
+        },
+        {
+          "id": "barawin_43",
+          "number": 43,
+          "title": "အင်ကာနာမ် ဟိုင်မိုဟမ္မဒ်",
+          "section": "",
+          "bookPage": 27,
+          "pdfPage": 37
+        },
+        {
+          "id": "barawin_44",
+          "number": 44,
+          "title": "ဟမာရေ စရ်ဝေရေအာလမ်",
+          "section": "အသံ - တေရေကိုကျေမေ",
+          "bookPage": 28,
+          "pdfPage": 38
+        },
+        {
+          "id": "barawin_45",
+          "number": 45,
+          "title": "မိုဟမ္မဒ် ရှဖီအုလ်",
+          "section": "ဂဇလ် ဖွာရူးက်",
+          "bookPage": 29,
+          "pdfPage": 39
+        },
+        {
+          "id": "barawin_46",
+          "number": 46,
+          "title": "ဗေတာဗ်ယေဒင်လ်",
+          "section": "ဘိုင်ရဝီ - ကောင်ဝလီ",
+          "bookPage": 29,
+          "pdfPage": 39
+        },
+        {
+          "id": "barawin_47",
+          "number": 47,
+          "title": "မာဟေ့ဂျဗီ နေခွတ်ရှ်အဒါ",
+          "section": "ဂဇလ် ကိုင်ဖွီ",
+          "bookPage": 30,
+          "pdfPage": 40
+        },
+        {
+          "id": "barawin_48",
+          "number": 48,
+          "title": "အွန်မွတ်က ရဟ်နို့မာဟိုင်",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 31,
+          "pdfPage": 41
+        },
+        {
+          "id": "barawin_49",
+          "number": 49,
+          "title": "ဂျဗ်အစ်ရှ်ကေ့",
+          "section": "",
+          "bookPage": 31,
+          "pdfPage": 41
+        },
+        {
+          "id": "barawin_50",
+          "number": 50,
+          "title": "ဂျိုဗာတ္တကဟေ အာပ္ပဝိုး",
+          "section": "",
+          "bookPage": 32,
+          "pdfPage": 42
+        },
+        {
+          "id": "barawin_51",
+          "number": 51,
+          "title": "ဂမ်ကမာရာ ဟွန်ယာမို့ဟမ္မဒ်",
+          "section": "",
+          "bookPage": 33,
+          "pdfPage": 43
+        },
+        {
+          "id": "barawin_52",
+          "number": 52,
+          "title": "အိုင်ရှာဟေဒိုအာလမ်",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 33,
+          "pdfPage": 43
+        },
+        {
+          "id": "barawin_53",
+          "number": 53,
+          "title": "ယာအိုက်ယိုဟာလ်",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 34,
+          "pdfPage": 44
+        },
+        {
+          "id": "barawin_54",
+          "number": 54,
+          "title": "မန်ဆွလ်လအလလ်မွတ်တဖွာ",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 34,
+          "pdfPage": 44
+        },
+        {
+          "id": "barawin_55",
+          "number": 55,
+          "title": "ယာရစူလုလ္လာ ဟဗီဗေ့ ကျာဂျာနေ",
+          "section": "အချီး",
+          "bookPage": 35,
+          "pdfPage": 45
+        },
+        {
+          "id": "barawin_56",
+          "number": 56,
+          "title": "ယာရစူလုလ္လာဟဗီဗေ့ ခါလေ့ကေ့",
+          "section": "",
+          "bookPage": 35,
+          "pdfPage": 45
+        },
+        {
+          "id": "barawin_57",
+          "number": 57,
+          "title": "အာချာနဟိုယာရဗ်",
+          "section": "",
+          "bookPage": 36,
+          "pdfPage": 46
+        },
+        {
+          "id": "barawin_58",
+          "number": 58,
+          "title": "နမန်ဆွဗ် နဒေါင်လတ်",
+          "section": "",
+          "bookPage": 36,
+          "pdfPage": 46
+        },
+        {
+          "id": "barawin_59",
+          "number": 59,
+          "title": "ဟိုဝါဂျဗ်ဒေခနာမန်ဇူးရ်",
+          "section": "ဒေစ်ကောင်ဝလီ - ဂဇလ် ကိုင်ဖွီ",
+          "bookPage": 37,
+          "pdfPage": 47
+        },
+        {
+          "id": "barawin_60",
+          "number": 60,
+          "title": "ဗနဇ်ရေ ရဟမေ",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 37,
+          "pdfPage": 47
+        },
+        {
+          "id": "barawin_61",
+          "number": 61,
+          "title": "အာကာမဒီနေဝါလေ ကာလီ",
+          "section": "",
+          "bookPage": 38,
+          "pdfPage": 48
+        },
+        {
+          "id": "barawin_62",
+          "number": 62,
+          "title": "မာလေကေ့ဒွန္နယာ",
+          "section": "",
+          "bookPage": 38,
+          "pdfPage": 48
+        },
+        {
+          "id": "barawin_63",
+          "number": 63,
+          "title": "ယာမိုဟမ္မဒ် အလ္လာဝါလေ ဂျာဝန်တွန်မ်",
+          "section": "",
+          "bookPage": 39,
+          "pdfPage": 49
+        },
+        {
+          "id": "barawin_64",
+          "number": 64,
+          "title": "ခို့ဒါယေဂျဟာန်ကဟိုင် ပျာရာတူဟီ",
+          "section": "",
+          "bookPage": 39,
+          "pdfPage": 49
+        },
+        {
+          "id": "barawin_65",
+          "number": 65,
+          "title": "ခို့ဒါဂျိုဂေါင်ဟရ်",
+          "section": "",
+          "bookPage": 40,
+          "pdfPage": 50
+        },
+        {
+          "id": "barawin_66",
+          "number": 66,
+          "title": "ဂျီတာဟွန်တိုဟွန်",
+          "section": "အသံတူ - အန်တူရ်",
+          "bookPage": 40,
+          "pdfPage": 50
+        },
+        {
+          "id": "barawin_67",
+          "number": 67,
+          "title": "ကဲဟ်တာ ထာခိုဒါ",
+          "section": "အသံတူ - ဂျပ်စေဟိုဝါ",
+          "bookPage": 41,
+          "pdfPage": 51
+        },
+        {
+          "id": "barawin_68",
+          "number": 68,
+          "title": "ဗရှန်နူရေရပ်ဗုလ် အိုလာဗန်ကေအာယာ",
+          "section": "",
+          "bookPage": 42,
+          "pdfPage": 52
+        },
+        {
+          "id": "barawin_69",
+          "number": 69,
+          "title": "မေ့ဟ်ရေအရပ်",
+          "section": "အသံ - ဗတို့်ဟိုင်ဝစီလာ",
+          "bookPage": 43,
+          "pdfPage": 53
+        },
+        {
+          "id": "barawin_70",
+          "number": 70,
+          "title": "တူဟီမဟဗူးဗေ့",
+          "section": "",
+          "bookPage": 43,
+          "pdfPage": 53
+        },
+        {
+          "id": "barawin_71",
+          "number": 71,
+          "title": "အစ်မိုဟူတွာ",
+          "section": "",
+          "bookPage": 44,
+          "pdfPage": 54
+        },
+        {
+          "id": "barawin_72",
+          "number": 72,
+          "title": "တောင်ဟီးဒ်ကာ",
+          "section": "အာစာဝရီ",
+          "bookPage": 45,
+          "pdfPage": 55
+        },
+        {
+          "id": "barawin_73",
+          "number": 73,
+          "title": "တောင်ဟီဒဘီရောင်ရှန်ဟိုင်",
+          "section": "ဘီးပလတ်စရီ",
+          "bookPage": 45,
+          "pdfPage": 55
+        },
+        {
+          "id": "barawin_74",
+          "number": 74,
+          "title": "ဂျပ်စေဟိုဝါဝိုဂုလ်",
+          "section": "",
+          "bookPage": 45,
+          "pdfPage": 55
+        },
+        {
+          "id": "barawin_75",
+          "number": 75,
+          "title": "ဆွနမာဗေရဗ်ဗေ့ကရင်",
+          "section": "",
+          "bookPage": 46,
+          "pdfPage": 56
+        },
+        {
+          "id": "barawin_76",
+          "number": 76,
+          "title": "ဒေခါဒေယာ အေလာဟီဝိုး",
+          "section": "",
+          "bookPage": 47,
+          "pdfPage": 57
+        },
+        {
+          "id": "barawin_77",
+          "number": 77,
+          "title": "ခိုဒါရဟမတ်တေရေ",
+          "section": "",
+          "bookPage": 47,
+          "pdfPage": 57
+        },
+        {
+          "id": "barawin_78",
+          "number": 78,
+          "title": "အိုင်ကျဲဟရေ ဇီဗာ ဟွတ်နေအဇလ်",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 47,
+          "pdfPage": 57
+        },
+        {
+          "id": "barawin_79",
+          "number": 79,
+          "title": "ကလေမာယေလာအေ့လာ",
+          "section": "",
+          "bookPage": 48,
+          "pdfPage": 58
+        },
+        {
+          "id": "barawin_80",
+          "number": 80,
+          "title": "မာလေကုလ် မုလ်ကေလာ",
+          "section": "",
+          "bookPage": 49,
+          "pdfPage": 59
+        },
+        {
+          "id": "barawin_81",
+          "number": 81,
+          "title": "ဒွန္နယာမေဆွလ်လေ့",
+          "section": "",
+          "bookPage": 49,
+          "pdfPage": 59
+        },
+        {
+          "id": "barawin_82",
+          "number": 82,
+          "title": "ဇဘေန်ပရ်ဝီးရ်",
+          "section": "အသံ - ကဗ္ဗိါနီကို",
+          "bookPage": 50,
+          "pdfPage": 60
+        },
+        {
+          "id": "barawin_83",
+          "number": 83,
+          "title": "မို့နောင်ဝရ်ဟိုင် နူရဲ့",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 50,
+          "pdfPage": 60
+        },
+        {
+          "id": "barawin_84",
+          "number": 84,
+          "title": "အဟမ္မဒ်ပရီမိုဘရာ",
+          "section": "",
+          "bookPage": 51,
+          "pdfPage": 61
+        },
+        {
+          "id": "barawin_85",
+          "number": 85,
+          "title": "ဖိရ်ယေဒင်လ် ရှီးဖ်တာယေ",
+          "section": "",
+          "bookPage": 51,
+          "pdfPage": 61
+        },
+        {
+          "id": "barawin_86",
+          "number": 86,
+          "title": "နကျောင်ကရ်နာ",
+          "section": "ဂဇလ် ဇွာမင်န်အလီ",
+          "bookPage": 52,
+          "pdfPage": 62
+        },
+        {
+          "id": "barawin_87",
+          "number": 87,
+          "title": "ရှရ်မင်ဒဟွန်",
+          "section": "",
+          "bookPage": 53,
+          "pdfPage": 63
+        },
+        {
+          "id": "barawin_88",
+          "number": 88,
+          "title": "ဝီရ်ဒေဇိုဗာန်ဟိုင်",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 54,
+          "pdfPage": 64
+        },
+        {
+          "id": "barawin_89",
+          "number": 89,
+          "title": "ဝိုးမောင်လာ နူရ်ရေခိုဒါဟိုင်",
+          "section": "ဖွားတော်မူခန်း - ဂဇလ် ဗဒရ်",
+          "bookPage": 54,
+          "pdfPage": 64
+        },
+        {
+          "id": "barawin_90",
+          "number": 90,
+          "title": "ဝိုးမေရာမောင်လာ စရ်ဝရေအာလမ်",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 54,
+          "pdfPage": 64
+        },
+        {
+          "id": "barawin_91",
+          "number": 91,
+          "title": "စရ်ဝရေအာလမ် အိုင်နူရေခိုဒါ",
+          "section": "ဂဇလ် ဗဒရ် - ပဟာရီ",
+          "bookPage": 55,
+          "pdfPage": 65
+        },
+        {
+          "id": "barawin_92",
+          "number": 92,
+          "title": "နေဒါယီ အာမဒ်",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 55,
+          "pdfPage": 65
+        },
+        {
+          "id": "barawin_93",
+          "number": 93,
+          "title": "ဝဆွလ်လောက်လာ အလာရှာဟေ့ ရှဖွာ",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 55,
+          "pdfPage": 65
+        },
+        {
+          "id": "barawin_94",
+          "number": 94,
+          "title": "လေဇမင်စေ တာဖွလပ်",
+          "section": "",
+          "bookPage": 56,
+          "pdfPage": 66
+        },
+        {
+          "id": "barawin_95",
+          "number": 95,
+          "title": "ဂျဗ်အရဗ်ကီကျမန်",
+          "section": "",
+          "bookPage": 56,
+          "pdfPage": 66
+        },
+        {
+          "id": "barawin_96",
+          "number": 96,
+          "title": "ဗာဒေ့ရှာဟေ့ အန်ဗေယာ",
+          "section": "",
+          "bookPage": 57,
+          "pdfPage": 67
+        },
+        {
+          "id": "barawin_97",
+          "number": 97,
+          "title": "အာဂျ်ဒင့်က ကျားခွတ်ရှီ",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 57,
+          "pdfPage": 67
+        },
+        {
+          "id": "barawin_98",
+          "number": 98,
+          "title": "ခို့ဒါရဟမတ်နာဇင်လ်ဟို",
+          "section": "",
+          "bookPage": 58,
+          "pdfPage": 68
+        },
+        {
+          "id": "barawin_99",
+          "number": 99,
+          "title": "အဲ့အ်တေမာဒီ ဝါရဂျ်အီ",
+          "section": "",
+          "bookPage": 59,
+          "pdfPage": 69
+        },
+        {
+          "id": "barawin_100",
+          "number": 100,
+          "title": "အဇလ်မေ ဗေ့နရှန်ထေ",
+          "section": "",
+          "bookPage": 59,
+          "pdfPage": 69
+        },
+        {
+          "id": "barawin_101",
+          "number": 101,
+          "title": "စွန်လေဟလီမာ",
+          "section": "နို့ထိန်းအပ်ခန်း - ဂဇလ် ဗဒရ်",
+          "bookPage": 60,
+          "pdfPage": 70
+        },
+        {
+          "id": "barawin_102",
+          "number": 102,
+          "title": "ရိုစေ့ပုရ်",
+          "section": "မရ်ဟာဗာ အသံ",
+          "bookPage": 61,
+          "pdfPage": 71
+        },
+        {
+          "id": "barawin_103",
+          "number": 103,
+          "title": "မတွလအေနူရေရဟမာနီစိုဂျာ",
+          "section": "",
+          "bookPage": 61,
+          "pdfPage": 71
+        },
+        {
+          "id": "barawin_104",
+          "number": 104,
+          "title": "ကျေရွှတ်ဖွရဇန်း",
+          "section": "မြေးတော်ပျောက်၍ ဘိုးတော်ရှာ",
+          "bookPage": 62,
+          "pdfPage": 72
+        },
+        {
+          "id": "barawin_105",
+          "number": 105,
+          "title": "ရပ်ဗေ့စာလစ်က်",
+          "section": "ရစူလုလ္လာသခင် နေကာခန်း",
+          "bookPage": 62,
+          "pdfPage": 72
+        },
+        {
+          "id": "barawin_106",
+          "number": 106,
+          "title": "နတဝပ်စာလ်",
+          "section": "",
+          "bookPage": 62,
+          "pdfPage": 72
+        },
+        {
+          "id": "barawin_107",
+          "number": 107,
+          "title": "ယာမန်ကဒ်ဟသွရ်",
+          "section": "",
+          "bookPage": 63,
+          "pdfPage": 73
+        },
+        {
+          "id": "barawin_108",
+          "number": 108,
+          "title": "နအာရှနာယီ",
+          "section": "တောထွက်ခန်း - ဂဇလ် ဗဒရ်",
+          "bookPage": 64,
+          "pdfPage": 74
+        },
+        {
+          "id": "barawin_109",
+          "number": 109,
+          "title": "ကိုယီဒင်န် အုရ်နာဝါလီ",
+          "section": "",
+          "bookPage": 64,
+          "pdfPage": 74
+        },
+        {
+          "id": "barawin_110",
+          "number": 110,
+          "title": "အန်တရပ်ဗီ အန်တာစဗီ",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 64,
+          "pdfPage": 74
+        },
+        {
+          "id": "barawin_111",
+          "number": 111,
+          "title": "အလ္လာ ဟူ အလ္လာ ဂျလေ့ရှာန်",
+          "section": "",
+          "bookPage": 65,
+          "pdfPage": 75
+        },
+        {
+          "id": "barawin_112",
+          "number": 112,
+          "title": "ဟရ်ခါ နယေဗတ်တီတူ",
+          "section": "",
+          "bookPage": 65,
+          "pdfPage": 75
+        },
+        {
+          "id": "barawin_113",
+          "number": 113,
+          "title": "တေရေဇာတ္တပါပ်",
+          "section": "",
+          "bookPage": 66,
+          "pdfPage": 76
+        },
+        {
+          "id": "barawin_114",
+          "number": 114,
+          "title": "ဟဒါဟာဒစ် စို့ရာဗစ္စမင်လ်",
+          "section": "ဘိုးတော်မို့တွလစ်သခင် ဝဖွာတ်ခန်း",
+          "bookPage": 68,
+          "pdfPage": 78
+        },
+        {
+          "id": "barawin_115",
+          "number": 115,
+          "title": "ဂူယတ်ဒ် အံမေအိုင်မာမ်",
+          "section": "",
+          "bookPage": 68,
+          "pdfPage": 78
+        },
+        {
+          "id": "barawin_116",
+          "number": 116,
+          "title": "နဟီး နဟီးမာရာ",
+          "section": "",
+          "bookPage": 68,
+          "pdfPage": 78
+        },
+        {
+          "id": "barawin_117",
+          "number": 117,
+          "title": "အာမဒ် ဗဒရာ အွန်မီ",
+          "section": "ဟသွရတ် အွန်မရ်သခင် ဒီးန်ဝင်ခန်း",
+          "bookPage": 68,
+          "pdfPage": 78
+        },
+        {
+          "id": "barawin_118",
+          "number": 118,
+          "title": "အားဂျ် မိုင်နေခိုဒါကို",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 69,
+          "pdfPage": 79
+        },
+        {
+          "id": "barawin_119",
+          "number": 119,
+          "title": "အစ်အစ်ရှ်ကေ့နဗီနေ",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 70,
+          "pdfPage": 80
+        },
+        {
+          "id": "barawin_120",
+          "number": 120,
+          "title": "မဒီနေ့ကိမောင်လာ",
+          "section": "ဂဇလ် ဗဒရ် - အာစာဝရီ",
+          "bookPage": 70,
+          "pdfPage": 80
+        },
+        {
+          "id": "barawin_121",
+          "number": 121,
+          "title": "မေ့အ်ရာဂျ်ကေရှပ်ဗ်",
+          "section": "မေ့အ်ရာဂျ်ခန်း - ဘိုင်ရဝီ",
+          "bookPage": 70,
+          "pdfPage": 80
+        },
+        {
+          "id": "barawin_122",
+          "number": 122,
+          "title": "မရ်ဟာဗာယာ မရ်ဟာဗာ",
+          "section": "မေ့အ်ရာဂျ်ခန်း",
+          "bookPage": 71,
+          "pdfPage": 81
+        },
+        {
+          "id": "barawin_123",
+          "number": 123,
+          "title": "ဟိုင်ယေဟီမေ့အ်",
+          "section": "မေ့အ်ရာဂျ်ခန်း",
+          "bookPage": 71,
+          "pdfPage": 81
+        },
+        {
+          "id": "barawin_124",
+          "number": 124,
+          "title": "ဒရ်ပဂျစ်ရီ လေခရီ",
+          "section": "မေ့အ်ရာဂျ်ခန်း",
+          "bookPage": 71,
+          "pdfPage": 81
+        },
+        {
+          "id": "barawin_125",
+          "number": 125,
+          "title": "အာဂျ်အာယို့စန့် တေဗနာကေ",
+          "section": "ဟူလီ",
+          "bookPage": 72,
+          "pdfPage": 82
+        },
+        {
+          "id": "barawin_126",
+          "number": 126,
+          "title": "ဂုရ်ဗတေ အွန်မတေအာဆွီ",
+          "section": "",
+          "bookPage": 72,
+          "pdfPage": 82
+        },
+        {
+          "id": "barawin_127",
+          "number": 127,
+          "title": "မရ်ဟာဘာ စိုက်ယေဒေ့ မတ်ကီ",
+          "section": "",
+          "bookPage": 72,
+          "pdfPage": 82
+        },
+        {
+          "id": "barawin_128",
+          "number": 128,
+          "title": "ရှဗေ့ မေအ်ရားဂျ်မေ့",
+          "section": "",
+          "bookPage": 73,
+          "pdfPage": 83
+        },
+        {
+          "id": "barawin_129",
+          "number": 129,
+          "title": "ဒင်လ်ဟိုင်ရှိုင်ဒါ",
+          "section": "",
+          "bookPage": 73,
+          "pdfPage": 83
+        },
+        {
+          "id": "barawin_130",
+          "number": 130,
+          "title": "ဆွာဟေဗုလ်မေအ်ရာဂျ်",
+          "section": "",
+          "bookPage": 74,
+          "pdfPage": 84
+        },
+        {
+          "id": "barawin_131",
+          "number": 131,
+          "title": "ဘရေဒွန်မစေ",
+          "section": "",
+          "bookPage": 75,
+          "pdfPage": 85
+        },
+        {
+          "id": "barawin_132",
+          "number": 132,
+          "title": "ဗလဂလ်အိုလာ ဗေ့ကမာလေဟီ",
+          "section": "",
+          "bookPage": 75,
+          "pdfPage": 85
+        },
+        {
+          "id": "barawin_133",
+          "number": 133,
+          "title": "ဒီရူဇေဒရ် ဘွတ်စ်တန်စရာ စပ်ဘ်တူတွံယာ",
+          "section": "",
+          "bookPage": 76,
+          "pdfPage": 86
+        },
+        {
+          "id": "barawin_134",
+          "number": 134,
+          "title": "တဆောင်ဝရ် ရူဇိုရှပ်ကျောင်",
+          "section": "",
+          "bookPage": 77,
+          "pdfPage": 87
+        },
+        {
+          "id": "barawin_135",
+          "number": 135,
+          "title": "ဖွလပ်ကပရ်ရှို ရဟိုင်ဗရ်ပါ",
+          "section": "",
+          "bookPage": 77,
+          "pdfPage": 87
+        },
+        {
+          "id": "barawin_136",
+          "number": 136,
+          "title": "ဂုလ်ဟိုဝါ စိုင်ရကိုဖွင်ရ်ဒေါက့်",
+          "section": "",
+          "bookPage": 78,
+          "pdfPage": 88
+        },
+        {
+          "id": "barawin_137",
+          "number": 137,
+          "title": "အွန်ဂလီယာန် အွတ်ထ်နေလဂေ",
+          "section": "",
+          "bookPage": 78,
+          "pdfPage": 88
+        },
+        {
+          "id": "barawin_138",
+          "number": 138,
+          "title": "မေရာ ဝစီလာဟိုင်",
+          "section": "",
+          "bookPage": 79,
+          "pdfPage": 89
+        },
+        {
+          "id": "barawin_139",
+          "number": 139,
+          "title": "အာဂျ် ရန်ဂ်ဟိုင်",
+          "section": "",
+          "bookPage": 79,
+          "pdfPage": 89
+        },
+        {
+          "id": "barawin_140",
+          "number": 140,
+          "title": "ကဟာန်ဝိုးမေရာ ကမ္မလီဝါလာ",
+          "section": "",
+          "bookPage": 79,
+          "pdfPage": 89
+        },
+        {
+          "id": "barawin_141",
+          "number": 141,
+          "title": "မိုဟမ္မဒ် ကေအာမဒ်",
+          "section": "",
+          "bookPage": 80,
+          "pdfPage": 90
+        },
+        {
+          "id": "barawin_142",
+          "number": 142,
+          "title": "လိုင်လီလိုင်လီ ပို့ကာ ရိုမေမာနို မေရေ",
+          "section": "",
+          "bookPage": 81,
+          "pdfPage": 91
+        },
+        {
+          "id": "barawin_143",
+          "number": 143,
+          "title": "ဖွသွလေ့အိုင်စာ",
+          "section": "",
+          "bookPage": 82,
+          "pdfPage": 92
+        },
+        {
+          "id": "barawin_144",
+          "number": 144,
+          "title": "ရှရာဗေ့ အစ်ရှ်ကေအဟမ္မဒ်စေ",
+          "section": "ဂဇလ် ဝဖွာ",
+          "bookPage": 82,
+          "pdfPage": 92
+        },
+        {
+          "id": "barawin_145",
+          "number": 145,
+          "title": "ရှရာဗေ မိုဟတ်ဗတ် ပေလာဒေ ခိုဒါယာ",
+          "section": "",
+          "bookPage": 83,
+          "pdfPage": 93
+        },
+        {
+          "id": "barawin_146",
+          "number": 146,
+          "title": "ကေစီ မတ်တကေ အာနေ ဟာန်",
+          "section": "",
+          "bookPage": 84,
+          "pdfPage": 94
+        },
+        {
+          "id": "barawin_147",
+          "number": 147,
+          "title": "စပ်ဗနတ္တိ ရှခယာလေဟိုင်",
+          "section": "အမီးရ်ခွတ်စရို့",
+          "bookPage": 84,
+          "pdfPage": 94
+        },
+        {
+          "id": "barawin_148",
+          "number": 148,
+          "title": "အလ်ဟမ်ဒို့ တွတ်ဂျ်ကို ဒမ်ဗဒမ်",
+          "section": "",
+          "bookPage": 85,
+          "pdfPage": 95
+        },
+        {
+          "id": "barawin_149",
+          "number": 149,
+          "title": "ဝကန်မင် မလကင်",
+          "section": "အချီး",
+          "bookPage": 86,
+          "pdfPage": 96
+        },
+        {
+          "id": "barawin_150",
+          "number": 150,
+          "title": "အဂရ်ယာရ် နဟို စာကီ",
+          "section": "",
+          "bookPage": 86,
+          "pdfPage": 96
+        },
+        {
+          "id": "barawin_151",
+          "number": 151,
+          "title": "ကဟာန် တိုမေစာ ဝစီလာကေ",
+          "section": "ဂဇလ် ဗဒရ်",
+          "bookPage": 87,
+          "pdfPage": 97
+        },
+        {
+          "id": "barawin_152",
+          "number": 152,
+          "title": "ကျ မတ် ကတ်တ ဒေရီ",
+          "section": "",
+          "bookPage": 88,
+          "pdfPage": 98
+        },
+        {
+          "id": "barawin_153",
+          "number": 153,
+          "title": "ဘရ်ဟတ္တိဟိုင်ဝေါင်လာ",
+          "section": "ဂဇလ် ဇဖွရ်",
+          "bookPage": 88,
+          "pdfPage": 98
+        },
+        {
+          "id": "barawin_154",
+          "number": 154,
+          "title": "ပရ်ဟလိုနမာဇ်",
+          "section": "",
+          "bookPage": 89,
+          "pdfPage": 99
+        },
+        {
+          "id": "barawin_155",
+          "number": 155,
+          "title": "ပရူဒရူဒို မုအ်မေ့နိူ",
+          "section": "",
+          "bookPage": 89,
+          "pdfPage": 99
+        },
+        {
+          "id": "barawin_156",
+          "number": 156,
+          "title": "စလာမေမာ",
+          "section": "",
+          "bookPage": 90,
+          "pdfPage": 100
+        },
+        {
+          "id": "barawin_157",
+          "number": 157,
+          "title": "မိုဟမ္မဒ် မွတ်တဖွာ",
+          "section": "",
+          "bookPage": 90,
+          "pdfPage": 100
+        },
+        {
+          "id": "barawin_158",
+          "number": 158,
+          "title": "ယာရစူလုလ္လာ ခွတ်သ်ယမီနာ",
+          "section": "ယာမိုဟိုင်ယေဒင့် အလိုက်",
+          "bookPage": 91,
+          "pdfPage": 101
+        },
+        {
+          "id": "barawin_159",
+          "number": 159,
+          "title": "ခွတ်သ်ယမီနာ",
+          "section": "အန်ဒရင်ဂန် အလိုက်",
+          "bookPage": 92,
+          "pdfPage": 102
+        },
+        {
+          "id": "barawin_160",
+          "number": 160,
+          "title": "တူဝိုး မာဟေနဗီဟိုင်",
+          "section": "",
+          "bookPage": 93,
+          "pdfPage": 103
+        },
+        {
+          "id": "barawin_161",
+          "number": 161,
+          "title": "ဒန်ဒန်ဘီဘီ",
+          "section": "",
+          "bookPage": 93,
+          "pdfPage": 103
+        },
+        {
+          "id": "barawin_162",
+          "number": 162,
+          "title": "ဆွနာမန်ခါနူမေ",
+          "section": "",
+          "bookPage": 94,
+          "pdfPage": 104
+        },
+        {
+          "id": "barawin_163",
+          "number": 163,
+          "title": "ဘာဂမေတေရေ",
+          "section": "ဂဇလ် ရမ္မဇန်အလီ",
+          "bookPage": 94,
+          "pdfPage": 104
+        },
+        {
+          "id": "barawin_164",
+          "number": 164,
+          "title": "နမီလ်တာဂုလ်",
+          "section": "ဂဇလ် မန်စူရ်",
+          "bookPage": 94,
+          "pdfPage": 104
+        },
+        {
+          "id": "barawin_165",
+          "number": 165,
+          "title": "နဗီကီ ရှာနိူရှောင်ကတ္တိဟိုင်",
+          "section": "",
+          "bookPage": 95,
+          "pdfPage": 105
+        },
+        {
+          "id": "barawin_166",
+          "number": 166,
+          "title": "ကိုင်စေ",
+          "section": "",
+          "bookPage": 96,
+          "pdfPage": 106
+        },
+        {
+          "id": "barawin_167",
+          "number": 167,
+          "title": "တေရေနဂရ်မေ",
+          "section": "",
+          "bookPage": 96,
+          "pdfPage": 106
+        },
+        {
+          "id": "barawin_168",
+          "number": 168,
+          "title": "ယာရဟမာတုလ်လင်လ်အာလမီ",
+          "section": "",
+          "bookPage": 97,
+          "pdfPage": 107
+        },
+        {
+          "id": "barawin_169",
+          "number": 169,
+          "title": "ဆွာလ်လူအလာမအင်နစ်",
+          "section": "",
+          "bookPage": 97,
+          "pdfPage": 107
+        },
+        {
+          "id": "barawin_170",
+          "number": 170,
+          "title": "ယာရပ်ဘမတ်",
+          "section": "",
+          "bookPage": 97,
+          "pdfPage": 107
+        },
+        {
+          "id": "barawin_171",
+          "number": 171,
+          "title": "ဂျပ်ဘ်ဟွတ်နေအဇလ်",
+          "section": "ဘောပီအသံ",
+          "bookPage": 98,
+          "pdfPage": 108
+        },
+        {
+          "id": "barawin_172",
+          "number": 172,
+          "title": "အဇလ်စေ့ အပ္ပဟိုင်",
+          "section": "",
+          "bookPage": 98,
+          "pdfPage": 108
+        },
+        {
+          "id": "barawin_173",
+          "number": 173,
+          "title": "ဝဆွာလ်လောင်လာ",
+          "section": "ကဆွီဒါ ဂျာမီ",
+          "bookPage": 99,
+          "pdfPage": 109
+        },
+        {
+          "id": "barawin_174",
+          "number": 174,
+          "title": "အောလ္လာဟို့ ရှာဖွီ",
+          "section": "",
+          "bookPage": 100,
+          "pdfPage": 110
+        },
+        {
+          "id": "barawin_175",
+          "number": 175,
+          "title": "ယာရစူလေ အကရမ်",
+          "section": "",
+          "bookPage": 100,
+          "pdfPage": 110
+        },
+        {
+          "id": "barawin_176",
+          "number": 176,
+          "title": "ဖွအောင်ဟာ ဝပ်လကီ",
+          "section": "ဟူလီအသံ",
+          "bookPage": 101,
+          "pdfPage": 111
+        },
+        {
+          "id": "barawin_177",
+          "number": 177,
+          "title": "ဟွတ်ဘို့ဝိုးအုလ်ဖွပ်တကာ",
+          "section": "",
+          "bookPage": 101,
+          "pdfPage": 111
+        },
+        {
+          "id": "barawin_178",
+          "number": 178,
+          "title": "မကီနေ အရ်ရှေ",
+          "section": "",
+          "bookPage": 101,
+          "pdfPage": 111
+        },
+        {
+          "id": "barawin_179",
+          "number": 179,
+          "title": "ယာဆွာဟေ့ဘလ်",
+          "section": "",
+          "bookPage": 102,
+          "pdfPage": 112
+        },
+        {
+          "id": "barawin_180",
+          "number": 180,
+          "title": "ယာနူရေ့ခိုဒါ",
+          "section": "",
+          "bookPage": 102,
+          "pdfPage": 112
+        },
+        {
+          "id": "barawin_181",
+          "number": 181,
+          "title": "မို့ဟာဘတ်ဂိုင်",
+          "section": "",
+          "bookPage": 103,
+          "pdfPage": 113
+        },
+        {
+          "id": "barawin_182",
+          "number": 182,
+          "title": "တနာမ်ပရ်စူဒ်",
+          "section": "ဂဇလ် ဂျာမီ",
+          "bookPage": 104,
+          "pdfPage": 114
+        },
+        {
+          "id": "barawin_183",
+          "number": 183,
+          "title": "ရှရီဖွန်",
+          "section": "",
+          "bookPage": 104,
+          "pdfPage": 114
+        },
+        {
+          "id": "barawin_184",
+          "number": 184,
+          "title": "ဆွာလာရပ်ဘို့နာ",
+          "section": "",
+          "bookPage": 105,
+          "pdfPage": 115
+        },
+        {
+          "id": "barawin_185",
+          "number": 185,
+          "title": "အောင်လာ ဟူအောင်လာ",
+          "section": "",
+          "bookPage": 105,
+          "pdfPage": 115
+        },
+        {
+          "id": "barawin_186",
+          "number": 186,
+          "title": "အလ္လာဟူ",
+          "section": "",
+          "bookPage": 106,
+          "pdfPage": 116
+        },
+        {
+          "id": "barawin_187",
+          "number": 187,
+          "title": "တွန်ပေ့မိုရီဝါရီဂျန်",
+          "section": "ဟူလီသံ",
+          "bookPage": 106,
+          "pdfPage": 116
+        },
+        {
+          "id": "barawin_188",
+          "number": 188,
+          "title": "စိုင်ယေဒါ အာဂျာ",
+          "section": "ဂဇလ် ဘဒရ်",
+          "bookPage": 107,
+          "pdfPage": 117
+        },
+        {
+          "id": "barawin_189",
+          "number": 189,
+          "title": "ခိုဒါကီကစမ်",
+          "section": "",
+          "bookPage": 107,
+          "pdfPage": 117
+        },
+        {
+          "id": "barawin_190",
+          "number": 190,
+          "title": "လာအေလာဟ အစ်လောက်လာဟို့ ယာဟူ",
+          "section": "",
+          "bookPage": 108,
+          "pdfPage": 118
+        },
+        {
+          "id": "barawin_191",
+          "number": 191,
+          "title": "စဘီစဘီဖွာနီ",
+          "section": "",
+          "bookPage": 108,
+          "pdfPage": 118
+        },
+        {
+          "id": "barawin_192",
+          "number": 192,
+          "title": "ဟွတ်ရှ်ရိုဘာ",
+          "section": "ဂဇလ် မူနစ်",
+          "bookPage": 109,
+          "pdfPage": 119
+        },
+        {
+          "id": "barawin_193",
+          "number": 193,
+          "title": "ချွတ်ချွတ်ပါ ကေလေ",
+          "section": "",
+          "bookPage": 109,
+          "pdfPage": 119
+        },
+        {
+          "id": "barawin_194",
+          "number": 194,
+          "title": "နူရဲ့ခိုဒါ ကျဲဟ်ရာနဗီကာ",
+          "section": "",
+          "bookPage": 110,
+          "pdfPage": 120
+        },
+        {
+          "id": "barawin_195",
+          "number": 195,
+          "title": "အန်တလ် မဟဘွတ်ဘ်",
+          "section": "",
+          "bookPage": 110,
+          "pdfPage": 120
+        },
+        {
+          "id": "barawin_196",
+          "number": 196,
+          "title": "တတဘီရစေ",
+          "section": "",
+          "bookPage": 111,
+          "pdfPage": 121
+        },
+        {
+          "id": "barawin_197",
+          "number": 197,
+          "title": "တေရာစေဝါယီနဟီး",
+          "section": "ဂဇလ် ဘဒရ်",
+          "bookPage": 111,
+          "pdfPage": 121
+        },
+        {
+          "id": "barawin_198",
+          "number": 198,
+          "title": "ရခိုတွန်မ်",
+          "section": "",
+          "bookPage": 111,
+          "pdfPage": 121
+        },
+        {
+          "id": "barawin_199",
+          "number": 199,
+          "title": "ပရ်ဝရ်ဒေ့ဂါရ်",
+          "section": "",
+          "bookPage": 112,
+          "pdfPage": 122
+        },
+        {
+          "id": "barawin_200",
+          "number": 200,
+          "title": "နဟီးဟိုင်ကိုယီ",
+          "section": "",
+          "bookPage": 113,
+          "pdfPage": 123
+        },
+        {
+          "id": "barawin_201",
+          "number": 201,
+          "title": "ဆွဗာဇကူယေ မဒီနာအာမဒ်",
+          "section": "",
+          "bookPage": 113,
+          "pdfPage": 123
+        }
+      ]
+    },
+    {
+      "id": "gyarwin",
+      "title": "ဂျာရဝင်ဂဇလ်",
+      "subtitle": "ဂဇလ် (၂၄၀) + နောက်ဆက်တွဲ + လက်ရေးမူ • စာမျက်နှာ ၁၁၀",
+      "assetFile": "books/gyarwin.pdf",
+      "totalPages": 110,
+      "items": [
+        {
+          "id": "gyarwin_1",
+          "number": 1,
+          "title": "ပြီရေယာရမ် ရှာဟေ့ဂျီလန်",
+          "section": "",
+          "bookPage": 1,
+          "pdfPage": 11
+        },
+        {
+          "id": "gyarwin_2",
+          "number": 2,
+          "title": "ဂျနာဘွေဂေါက်စ်ကာ",
+          "section": "",
+          "bookPage": 1,
+          "pdfPage": 11
+        },
+        {
+          "id": "gyarwin_3",
+          "number": 3,
+          "title": "မြေရေဒရ်ဒဒီလ်ကိ နကိုယီဒဝါဟိုင်",
+          "section": "",
+          "bookPage": 1,
+          "pdfPage": 11
+        },
+        {
+          "id": "gyarwin_4",
+          "number": 4,
+          "title": "မာဂျာမြေ ဟကီကတ်တေ့ခွတ်ဒ်",
+          "section": "ဂဇလ် ရှာဟ်အလီဘာကီ",
+          "bookPage": 2,
+          "pdfPage": 12
+        },
+        {
+          "id": "gyarwin_5",
+          "number": 5,
+          "title": "အစ်ရှ်အစ်ရှ်ကနေယာရို",
+          "section": "",
+          "bookPage": 2,
+          "pdfPage": 12
+        },
+        {
+          "id": "gyarwin_6",
+          "number": 6,
+          "title": "ဟစနေမနမ်ဟိုစိုင်န်",
+          "section": "ဂဇလ် ဘာကီ",
+          "bookPage": 3,
+          "pdfPage": 13
+        },
+        {
+          "id": "gyarwin_7",
+          "number": 7,
+          "title": "ဂျ၌ရှာဟေအစ်ရှ်ကေ့ဂန်းဂျေခဖွီ",
+          "section": "ဂဇလ် အာလင်မ်",
+          "bookPage": 3,
+          "pdfPage": 13
+        },
+        {
+          "id": "gyarwin_8",
+          "number": 8,
+          "title": "အတ်ဇဘာဒယေဘေကိုင်ဖွီ",
+          "section": "ဂဇလ် ဘာကီ",
+          "bookPage": 3,
+          "pdfPage": 13
+        },
+        {
+          "id": "gyarwin_9",
+          "number": 9,
+          "title": "မာဒရ်ဒိုဂျဟမ် ဂိုင်ရေခိုဒါ",
+          "section": "ဂဇလ် ရှမ်တဗရီဇ်",
+          "bookPage": 4,
+          "pdfPage": 14
+        },
+        {
+          "id": "gyarwin_10",
+          "number": 10,
+          "title": "အောလ္လာဟူ အောလ္လာဂျလ်လရှာနေဟူ",
+          "section": "",
+          "bookPage": 4,
+          "pdfPage": 14
+        },
+        {
+          "id": "gyarwin_11",
+          "number": 11,
+          "title": "ဇာတေလာပရ်ဝါဟိုင်မောင်လာ",
+          "section": "ဇာတေပါကေအသံ",
+          "bookPage": 5,
+          "pdfPage": 15
+        },
+        {
+          "id": "gyarwin_12",
+          "number": 12,
+          "title": "အဂရ်အဲန်တွရ်ကေရှီရာဇီ",
+          "section": "ဘိုင်ရွန် - ခါဂျာဟာဖွစ်",
+          "bookPage": 5,
+          "pdfPage": 15
+        },
+        {
+          "id": "gyarwin_13",
+          "number": 13,
+          "title": "မိုရီဒွန်ကေ ဟိုနာခိုဒါတူဝစီလာ",
+          "section": "",
+          "bookPage": 6,
+          "pdfPage": 16
+        },
+        {
+          "id": "gyarwin_14",
+          "number": 14,
+          "title": "မိုတရ၌ဘွေခွတ်ဒ်",
+          "section": "ဒီဝါမ်ဟာဖွစ်",
+          "bookPage": 6,
+          "pdfPage": 16
+        },
+        {
+          "id": "gyarwin_15",
+          "number": 15,
+          "title": "လာလာရိုခါ",
+          "section": "ဂဇလ် စအ်ဒီ",
+          "bookPage": 7,
+          "pdfPage": 17
+        },
+        {
+          "id": "gyarwin_16",
+          "number": 16,
+          "title": "လိုင်လီလိုင်လီ",
+          "section": "",
+          "bookPage": 7,
+          "pdfPage": 17
+        },
+        {
+          "id": "gyarwin_17",
+          "number": 17,
+          "title": "ယဉ်အောင်ရတ်ပါရစာ",
+          "section": "ခိုဒါကီကွတ်ရတ် အဆက်",
+          "bookPage": 8,
+          "pdfPage": 18
+        },
+        {
+          "id": "gyarwin_18",
+          "number": 18,
+          "title": "မတ်တဒီဒမ် ဆူဖီယာရာ",
+          "section": "ဂဇလ် စအ်ဒီ",
+          "bookPage": 8,
+          "pdfPage": 18
+        },
+        {
+          "id": "gyarwin_19",
+          "number": 19,
+          "title": "မိုင်အပ္ပဒေ့စာကီ",
+          "section": "",
+          "bookPage": 9,
+          "pdfPage": 19
+        },
+        {
+          "id": "gyarwin_20",
+          "number": 20,
+          "title": "ဟိုဝါဂျဗ်ဒေခနာ",
+          "section": "",
+          "bookPage": 10,
+          "pdfPage": 20
+        },
+        {
+          "id": "gyarwin_21",
+          "number": 21,
+          "title": "အဇလ်ဟီစေ",
+          "section": "",
+          "bookPage": 10,
+          "pdfPage": 20
+        },
+        {
+          "id": "gyarwin_22",
+          "number": 22,
+          "title": "လတ်ပွတ်ရဟေ",
+          "section": "အချီး",
+          "bookPage": 11,
+          "pdfPage": 21
+        },
+        {
+          "id": "gyarwin_23",
+          "number": 23,
+          "title": "အိုင်ကေမြီဂူယီဘခူဘန်",
+          "section": "ဂဇလ် စအ်ဒီ",
+          "bookPage": 11,
+          "pdfPage": 21
+        },
+        {
+          "id": "gyarwin_24",
+          "number": 24,
+          "title": "မန်ရှရာဘွေ အစ်က်ကရာပိုင်မာ",
+          "section": "ဂဇလ် မိုအီနွတ်ဒင်",
+          "bookPage": 12,
+          "pdfPage": 22
+        },
+        {
+          "id": "gyarwin_25",
+          "number": 25,
+          "title": "ဂရ်ယာနဟိုစာကီ",
+          "section": "ဂဇလ် ဇာမင့်",
+          "bookPage": 12,
+          "pdfPage": 22
+        },
+        {
+          "id": "gyarwin_26",
+          "number": 26,
+          "title": "မောတ် ဂျစ္စဒင်န်အာဂယီ",
+          "section": "",
+          "bookPage": 13,
+          "pdfPage": 23
+        },
+        {
+          "id": "gyarwin_27",
+          "number": 27,
+          "title": "ဘွလ်ဘိုလေ",
+          "section": "ဂဇလ် ဟာဖွစ်",
+          "bookPage": 13,
+          "pdfPage": 23
+        },
+        {
+          "id": "gyarwin_28",
+          "number": 28,
+          "title": "ရာဇေနဟမ်ဟိုင်ဂျလ်",
+          "section": "",
+          "bookPage": 14,
+          "pdfPage": 24
+        },
+        {
+          "id": "gyarwin_29",
+          "number": 29,
+          "title": "နမီလ်တာဂွလ်ရိုခွန်စေဒီလ်",
+          "section": "ဂဇလ် မန်စူရ်",
+          "bookPage": 14,
+          "pdfPage": 24
+        },
+        {
+          "id": "gyarwin_30",
+          "number": 30,
+          "title": "ဘာဂမြေတေရေမိုဟစ်ဘတ်",
+          "section": "ဂဇလ် ရမ်ဇန်အလီ",
+          "bookPage": 15,
+          "pdfPage": 25
+        },
+        {
+          "id": "gyarwin_31",
+          "number": 31,
+          "title": "စရ်ကတ်မရှောင်စေကျွန်ရှမ်",
+          "section": "",
+          "bookPage": 15,
+          "pdfPage": 25
+        },
+        {
+          "id": "gyarwin_32",
+          "number": 32,
+          "title": "ဟွတ်ရှ်ရိုဘာစတမ်ဂရာ",
+          "section": "ဂဇလ် မူနစ်",
+          "bookPage": 15,
+          "pdfPage": 25
+        },
+        {
+          "id": "gyarwin_33",
+          "number": 33,
+          "title": "ယာမိုဂျေအဖ်စရေရှာ",
+          "section": "ဂဇလ် ရှာဇဖွရ်",
+          "bookPage": 16,
+          "pdfPage": 26
+        },
+        {
+          "id": "gyarwin_34",
+          "number": 34,
+          "title": "ကွန်တို့ကန်ဇန်မခဖွီယန်",
+          "section": "ဂဇလ် ကိုင်ဖွီ",
+          "bookPage": 17,
+          "pdfPage": 27
+        },
+        {
+          "id": "gyarwin_35",
+          "number": 35,
+          "title": "ကျာခဇန်အာယေကျမန်မြေ",
+          "section": "ဂဇလ် ဇဖွာရ်",
+          "bookPage": 17,
+          "pdfPage": 27
+        },
+        {
+          "id": "gyarwin_36",
+          "number": 36,
+          "title": "ကဆွေဒါလာဒေးခဘရ်",
+          "section": "ဂဇလ် ဆွဘာ",
+          "bookPage": 18,
+          "pdfPage": 28
+        },
+        {
+          "id": "gyarwin_37",
+          "number": 37,
+          "title": "တေရာအဲဟစန်",
+          "section": "",
+          "bookPage": 18,
+          "pdfPage": 28
+        },
+        {
+          "id": "gyarwin_38",
+          "number": 38,
+          "title": "ပျာရာတူအာလေအာဘာ",
+          "section": "",
+          "bookPage": 19,
+          "pdfPage": 29
+        },
+        {
+          "id": "gyarwin_39",
+          "number": 39,
+          "title": "အေဘာဒေါလ္လာရေဂျာလောလ္လာ",
+          "section": "အဇလ်ဟီစေ အသံ",
+          "bookPage": 19,
+          "pdfPage": 29
+        },
+        {
+          "id": "gyarwin_40",
+          "number": 40,
+          "title": "ခိုဒါကေဟစ်မတ်ကူ",
+          "section": "",
+          "bookPage": 20,
+          "pdfPage": 30
+        },
+        {
+          "id": "gyarwin_41",
+          "number": 41,
+          "title": "အလဟမ်ဒို့တွတ်ဂျ်ကို",
+          "section": "",
+          "bookPage": 20,
+          "pdfPage": 30
+        },
+        {
+          "id": "gyarwin_42",
+          "number": 42,
+          "title": "မြီလ်တာဟိုင်ကျာနမာဇ်မြေ",
+          "section": "",
+          "bookPage": 21,
+          "pdfPage": 31
+        },
+        {
+          "id": "gyarwin_43",
+          "number": 43,
+          "title": "အိုင်ဘာဒရှာဟေ့လာဖွတာ",
+          "section": "",
+          "bookPage": 21,
+          "pdfPage": 31
+        },
+        {
+          "id": "gyarwin_44",
+          "number": 44,
+          "title": "ဒေလိုဂျာနိုတန်ဟိုင်ဖွေဒါ",
+          "section": "မိုဟတ်ဘတ်အသံ",
+          "bookPage": 22,
+          "pdfPage": 32
+        },
+        {
+          "id": "gyarwin_45",
+          "number": 45,
+          "title": "ပြီရေပြီရာန်ဂေါင်စွလ်အာသွမ်",
+          "section": "",
+          "bookPage": 22,
+          "pdfPage": 32
+        },
+        {
+          "id": "gyarwin_46",
+          "number": 46,
+          "title": "ဂျိုဘာတကဟေအာပ္ပဝိုး",
+          "section": "",
+          "bookPage": 23,
+          "pdfPage": 33
+        },
+        {
+          "id": "gyarwin_47",
+          "number": 47,
+          "title": "မစဂျွတ်မလာယန္တိတူ",
+          "section": "",
+          "bookPage": 23,
+          "pdfPage": 33
+        },
+        {
+          "id": "gyarwin_48",
+          "number": 48,
+          "title": "ယာအေလာဟလ်အောင်ဝလီ",
+          "section": "",
+          "bookPage": 24,
+          "pdfPage": 34
+        },
+        {
+          "id": "gyarwin_49",
+          "number": 49,
+          "title": "အိုင်ရစူလေခိုဒါရှာနေဟု",
+          "section": "အိုင်မြေရေဒီလ် အလိုက်",
+          "bookPage": 24,
+          "pdfPage": 34
+        },
+        {
+          "id": "gyarwin_50",
+          "number": 50,
+          "title": "ယာရဟ်မတွလ် လင်လ်အာလမြီ",
+          "section": "ယေဇင်ဒဂီး အလိုက်",
+          "bookPage": 25,
+          "pdfPage": 35
+        },
+        {
+          "id": "gyarwin_51",
+          "number": 51,
+          "title": "မိုဟမ္မဒ် မွတ်တဖွာဆွလ်လူ အလိုင်ဟေ့",
+          "section": "",
+          "bookPage": 25,
+          "pdfPage": 35
+        },
+        {
+          "id": "gyarwin_52",
+          "number": 52,
+          "title": "ရှာအတွာယီပြီရေမာ ဝိုဝစီလာဂရာနာ",
+          "section": "",
+          "bookPage": 26,
+          "pdfPage": 36
+        },
+        {
+          "id": "gyarwin_53",
+          "number": 53,
+          "title": "ပရ်ဟလိုနမာဇ်",
+          "section": "",
+          "bookPage": 26,
+          "pdfPage": 36
+        },
+        {
+          "id": "gyarwin_54",
+          "number": 54,
+          "title": "အိုင်စာလေ့ကေ့ ရာဟေ့ခိုဒါ",
+          "section": "",
+          "bookPage": 27,
+          "pdfPage": 37
+        },
+        {
+          "id": "gyarwin_55",
+          "number": 55,
+          "title": "ရူဟေ့အလီနူရေဟွတ်နိုင်",
+          "section": "ဘိုးတော်နားချ",
+          "bookPage": 28,
+          "pdfPage": 38
+        },
+        {
+          "id": "gyarwin_56",
+          "number": 56,
+          "title": "အိုင်နူရေကျပ်ရှ်မြေ",
+          "section": "မယ်တော်ဝစီယတ်",
+          "bookPage": 28,
+          "pdfPage": 38
+        },
+        {
+          "id": "gyarwin_57",
+          "number": 57,
+          "title": "နူရိုင်နေရှရီဖွိုင်",
+          "section": "",
+          "bookPage": 28,
+          "pdfPage": 38
+        },
+        {
+          "id": "gyarwin_58",
+          "number": 58,
+          "title": "ရှာဟေ့ဂျီလန်ဟာဒီရာဟေ့ယကင်",
+          "section": "",
+          "bookPage": 29,
+          "pdfPage": 39
+        },
+        {
+          "id": "gyarwin_59",
+          "number": 59,
+          "title": "ယာဂေါက့်မိုင် ဒေလိုဂျန်",
+          "section": "",
+          "bookPage": 29,
+          "pdfPage": 39
+        },
+        {
+          "id": "gyarwin_60",
+          "number": 60,
+          "title": "ဒတ်တဂီရာမြေရေအာစရာဟိုင်",
+          "section": "",
+          "bookPage": 30,
+          "pdfPage": 40
+        },
+        {
+          "id": "gyarwin_61",
+          "number": 61,
+          "title": "မိုရှရ်ရတို့်ဟိုင်စာဒါဘေ့ရှာဟေ့ဂျီလန်",
+          "section": "",
+          "bookPage": 30,
+          "pdfPage": 40
+        },
+        {
+          "id": "gyarwin_62",
+          "number": 62,
+          "title": "ရှာဟေ့ဂျီလန်ဒတ်တဂီရ်",
+          "section": "",
+          "bookPage": 30,
+          "pdfPage": 40
+        },
+        {
+          "id": "gyarwin_63",
+          "number": 63,
+          "title": "ယာဂေါက်စေ့ဇမန်",
+          "section": "",
+          "bookPage": 30,
+          "pdfPage": 40
+        },
+        {
+          "id": "gyarwin_64",
+          "number": 64,
+          "title": "စရ်ဒါရေအာလမ်ဟိုင်ဒတ်တဂီရ်",
+          "section": "",
+          "bookPage": 30,
+          "pdfPage": 40
+        },
+        {
+          "id": "gyarwin_65",
+          "number": 65,
+          "title": "တူမြေရာဟာမြီယို",
+          "section": "",
+          "bookPage": 31,
+          "pdfPage": 41
+        },
+        {
+          "id": "gyarwin_66",
+          "number": 66,
+          "title": "ယာဂေါက့်ဘာဘာဂေါက့်မာယီ",
+          "section": "",
+          "bookPage": 31,
+          "pdfPage": 41
+        },
+        {
+          "id": "gyarwin_67",
+          "number": 67,
+          "title": "ဝဆွလ်လောလ္လာဟို့တအာလာ",
+          "section": "ပြီရန်ပြီသခင်ကြီး ဖွားတော်မူခန်း",
+          "bookPage": 31,
+          "pdfPage": 41
+        },
+        {
+          "id": "gyarwin_68",
+          "number": 68,
+          "title": "အိုင်ယာရေဘေယာ",
+          "section": "",
+          "bookPage": 31,
+          "pdfPage": 41
+        },
+        {
+          "id": "gyarwin_69",
+          "number": 69,
+          "title": "နူရေနဗီဟေ့ရူဟေ့အာလေ့အဘာ",
+          "section": "အိုင်ဟွတ်နေအဇလ် အသံ",
+          "bookPage": 32,
+          "pdfPage": 42
+        },
+        {
+          "id": "gyarwin_70",
+          "number": 70,
+          "title": "တာဂျေကရိုအောင်လေယာ",
+          "section": "ပြီလူးဖွရ်ယဒ်",
+          "bookPage": 32,
+          "pdfPage": 42
+        },
+        {
+          "id": "gyarwin_71",
+          "number": 71,
+          "title": "တွမ်ပေမို့ရီဝါရီဂျန်",
+          "section": "ဟိုလီအသံ",
+          "bookPage": 32,
+          "pdfPage": 42
+        },
+        {
+          "id": "gyarwin_72",
+          "number": 72,
+          "title": "မြေရီအံခွန်မြေ",
+          "section": "",
+          "bookPage": 33,
+          "pdfPage": 43
+        },
+        {
+          "id": "gyarwin_73",
+          "number": 73,
+          "title": "မာမိုရီဒါနေဒေယာ",
+          "section": "",
+          "bookPage": 33,
+          "pdfPage": 43
+        },
+        {
+          "id": "gyarwin_74",
+          "number": 74,
+          "title": "တွမ်ဟိုမဟဘူဘေ့ခိုဒါ",
+          "section": "",
+          "bookPage": 33,
+          "pdfPage": 43
+        },
+        {
+          "id": "gyarwin_75",
+          "number": 75,
+          "title": "ပြီရေပြီရန် ကွန်ဘာနဟို",
+          "section": "",
+          "bookPage": 33,
+          "pdfPage": 43
+        },
+        {
+          "id": "gyarwin_76",
+          "number": 76,
+          "title": "ဇာတေပါကေဂေါင်စွလ်အာဇမ်",
+          "section": "",
+          "bookPage": 34,
+          "pdfPage": 44
+        },
+        {
+          "id": "gyarwin_77",
+          "number": 77,
+          "title": "ဒတ်တဂီရာ ပြီရေပြီရန်တူ",
+          "section": "",
+          "bookPage": 34,
+          "pdfPage": 44
+        },
+        {
+          "id": "gyarwin_78",
+          "number": 78,
+          "title": "ဘတ္ခ်ရှိုနဇရ်စူယေမာ",
+          "section": "",
+          "bookPage": 34,
+          "pdfPage": 44
+        },
+        {
+          "id": "gyarwin_79",
+          "number": 79,
+          "title": "အိုင်ပြီရေ ပြီရန်နမာတူဟီ",
+          "section": "",
+          "bookPage": 35,
+          "pdfPage": 45
+        },
+        {
+          "id": "gyarwin_80",
+          "number": 80,
+          "title": "အိုင်ပြီရေပြီရန် မဟဘူဘေစွတ်ဟန်",
+          "section": "",
+          "bookPage": 35,
+          "pdfPage": 45
+        },
+        {
+          "id": "gyarwin_81",
+          "number": 81,
+          "title": "အာရှစ်ကိုမအ်ရှုကေ့ခါဆေ",
+          "section": "",
+          "bookPage": 35,
+          "pdfPage": 45
+        },
+        {
+          "id": "gyarwin_82",
+          "number": 82,
+          "title": "ရခိုတွမ် ဒရ်ဇန်ရေ ဒမ်ဒမ်ကာ",
+          "section": "",
+          "bookPage": 35,
+          "pdfPage": 45
+        },
+        {
+          "id": "gyarwin_83",
+          "number": 83,
+          "title": "ပြီရေမြေရာရှာဟေဂျီလန်",
+          "section": "",
+          "bookPage": 36,
+          "pdfPage": 46
+        },
+        {
+          "id": "gyarwin_84",
+          "number": 84,
+          "title": "ခန်ဒါနေအာလီကာဒရီ",
+          "section": "",
+          "bookPage": 36,
+          "pdfPage": 46
+        },
+        {
+          "id": "gyarwin_85",
+          "number": 85,
+          "title": "ပြီရေမာ စာကီယိုဟာဒီ",
+          "section": "",
+          "bookPage": 37,
+          "pdfPage": 47
+        },
+        {
+          "id": "gyarwin_86",
+          "number": 86,
+          "title": "ဘေစာရိုစာမန်",
+          "section": "",
+          "bookPage": 37,
+          "pdfPage": 47
+        },
+        {
+          "id": "gyarwin_87",
+          "number": 87,
+          "title": "ကွတ်ဘျေအာလမ်",
+          "section": "",
+          "bookPage": 37,
+          "pdfPage": 47
+        },
+        {
+          "id": "gyarwin_88",
+          "number": 88,
+          "title": "ရှာဟေ့ဂျီလာနီ ဒီလ်စေမြေရာ",
+          "section": "",
+          "bookPage": 37,
+          "pdfPage": 47
+        },
+        {
+          "id": "gyarwin_89",
+          "number": 89,
+          "title": "ယာခိုဒါပြီရှေနဇရ်",
+          "section": "ဇူလ်ဖွကူအသံ",
+          "bookPage": 38,
+          "pdfPage": 48
+        },
+        {
+          "id": "gyarwin_90",
+          "number": 90,
+          "title": "ဂေါင်စွလ်အာသွမ်ဘမံနေဘေ",
+          "section": "",
+          "bookPage": 38,
+          "pdfPage": 48
+        },
+        {
+          "id": "gyarwin_91",
+          "number": 91,
+          "title": "ဘိုစတာနေ့မွတ်တဖွာကေ့",
+          "section": "",
+          "bookPage": 38,
+          "pdfPage": 48
+        },
+        {
+          "id": "gyarwin_92",
+          "number": 92,
+          "title": "အလ္လာဟတ်ကေ့တွမ်ဟိုပျာရေ",
+          "section": "",
+          "bookPage": 39,
+          "pdfPage": 49
+        },
+        {
+          "id": "gyarwin_93",
+          "number": 93,
+          "title": "ကရမ်မွတ်ဂျ်ပဂေါင်စွလ်ဝရာ",
+          "section": "",
+          "bookPage": 39,
+          "pdfPage": 49
+        },
+        {
+          "id": "gyarwin_94",
+          "number": 94,
+          "title": "မြေရာပွရှ်တိုပနာ",
+          "section": "",
+          "bookPage": 39,
+          "pdfPage": 49
+        },
+        {
+          "id": "gyarwin_95",
+          "number": 95,
+          "title": "နဟီစာရာစေဝါမာရာ",
+          "section": "အာစရာ ဝရီ",
+          "bookPage": 40,
+          "pdfPage": 50
+        },
+        {
+          "id": "gyarwin_96",
+          "number": 96,
+          "title": "မာရ်ဂူဘေရစူလွလ္လာဟေ",
+          "section": "",
+          "bookPage": 40,
+          "pdfPage": 50
+        },
+        {
+          "id": "gyarwin_97",
+          "number": 97,
+          "title": "စိုနူရယေအာရဇီဟမာရေ",
+          "section": "",
+          "bookPage": 40,
+          "pdfPage": 50
+        },
+        {
+          "id": "gyarwin_98",
+          "number": 98,
+          "title": "မဟဘူဘေခိုဒါတူဟီတူ",
+          "section": "",
+          "bookPage": 40,
+          "pdfPage": 50
+        },
+        {
+          "id": "gyarwin_99",
+          "number": 99,
+          "title": "ရှာဟေကျင်နိုဘရှရ် (တွမ်ရှကလေမိုဟမ္မဒ်)",
+          "section": "",
+          "bookPage": 40,
+          "pdfPage": 50
+        },
+        {
+          "id": "gyarwin_100",
+          "number": 100,
+          "title": "အိုင်ရှာဟေ့ရှာဟန် မဟဘူဘေစွတ်ဟာန်",
+          "section": "",
+          "bookPage": 41,
+          "pdfPage": 51
+        },
+        {
+          "id": "gyarwin_101",
+          "number": 101,
+          "title": "ရိုခေတာဘန်စေ",
+          "section": "မာပါရေစရ်ဝရ် အလိုက်",
+          "bookPage": 41,
+          "pdfPage": 51
+        },
+        {
+          "id": "gyarwin_102",
+          "number": 102,
+          "title": "တွမ်အာလေနဘီ",
+          "section": "",
+          "bookPage": 42,
+          "pdfPage": 52
+        },
+        {
+          "id": "gyarwin_103",
+          "number": 103,
+          "title": "အိုင်ဝစီလာဟိုင်ဟမာရေ",
+          "section": "",
+          "bookPage": 42,
+          "pdfPage": 52
+        },
+        {
+          "id": "gyarwin_104",
+          "number": 104,
+          "title": "မန်ဇူရေရဟ်မန်",
+          "section": "",
+          "bookPage": 42,
+          "pdfPage": 52
+        },
+        {
+          "id": "gyarwin_105",
+          "number": 105,
+          "title": "အန်တွန်ကေ့အဂျမ်",
+          "section": "",
+          "bookPage": 43,
+          "pdfPage": 53
+        },
+        {
+          "id": "gyarwin_106",
+          "number": 106,
+          "title": "ယာဂေါင်စွလ်အာသွမ်နာယေဘေ့မွတ်တဖွာ",
+          "section": "",
+          "bookPage": 43,
+          "pdfPage": 53
+        },
+        {
+          "id": "gyarwin_107",
+          "number": 107,
+          "title": "ယာရှိုက်ခ်အဗ္ဗဒုလ်ကာဒေရာဟရ်ဒမ်ဝဇီဖွာ",
+          "section": "",
+          "bookPage": 43,
+          "pdfPage": 53
+        },
+        {
+          "id": "gyarwin_108",
+          "number": 108,
+          "title": "ဝိုနူရဲ့အာလေ့အဘာ",
+          "section": "",
+          "bookPage": 44,
+          "pdfPage": 54
+        },
+        {
+          "id": "gyarwin_109",
+          "number": 109,
+          "title": "ဒီနိုဒွန္နယာမြေ",
+          "section": "",
+          "bookPage": 44,
+          "pdfPage": 54
+        },
+        {
+          "id": "gyarwin_110",
+          "number": 110,
+          "title": "ယာရ၌ဒေခါ ဂေါင်ဆွလ်အာသွမ်",
+          "section": "ရှာဟာနာ",
+          "bookPage": 44,
+          "pdfPage": 54
+        },
+        {
+          "id": "gyarwin_111",
+          "number": 111,
+          "title": "မြေရေစိုနိုရေတူဖွါရ်ယာဒ်",
+          "section": "",
+          "bookPage": 44,
+          "pdfPage": 54
+        },
+        {
+          "id": "gyarwin_112",
+          "number": 112,
+          "title": "တူဟီဟာမြီဟမာရာ",
+          "section": "ကာဖွီ",
+          "bookPage": 45,
+          "pdfPage": 55
+        },
+        {
+          "id": "gyarwin_113",
+          "number": 113,
+          "title": "ယာရ၌ဒေခါ ဂေါင်စွလ်အာသွမ် (ရူဇေရှင်)",
+          "section": "ရှဟာနာ",
+          "bookPage": 45,
+          "pdfPage": 55
+        },
+        {
+          "id": "gyarwin_114",
+          "number": 114,
+          "title": "အိုင်စာဖွာရ်မာဟေ့ဇိုဘန်စေ",
+          "section": "ဘိုးတော်အမိန့် - ဘိုင်ရွန်",
+          "bookPage": 45,
+          "pdfPage": 55
+        },
+        {
+          "id": "gyarwin_115",
+          "number": 115,
+          "title": "မာဖွစ်စ္စဘာဘတေ့",
+          "section": "ပြီရန်ပြီသခင်ကြီးအဆို",
+          "bookPage": 45,
+          "pdfPage": 55
+        },
+        {
+          "id": "gyarwin_116",
+          "number": 116,
+          "title": "ဘာတ်နာနာကေစိုနေ",
+          "section": "မြေးတော်လျှောက် - ရှဟာနာ",
+          "bookPage": 46,
+          "pdfPage": 56
+        },
+        {
+          "id": "gyarwin_117",
+          "number": 117,
+          "title": "အွမ္မတ်မြေမိုဟမ္မဒ်ကေဇာရာ",
+          "section": "ပါဒရီအီဝစီသို့ မိန့်တော်မူ",
+          "bookPage": 46,
+          "pdfPage": 56
+        },
+        {
+          "id": "gyarwin_118",
+          "number": 118,
+          "title": "မွတ်တဖွာဘိုလေကေဟံလ၌",
+          "section": "မရ်ဟာဘာအသံ",
+          "bookPage": 46,
+          "pdfPage": 56
+        },
+        {
+          "id": "gyarwin_119",
+          "number": 119,
+          "title": "ခါဆိုအမ်ကို",
+          "section": "",
+          "bookPage": 47,
+          "pdfPage": 57
+        },
+        {
+          "id": "gyarwin_120",
+          "number": 120,
+          "title": "ဟွတ်ဘျေပြီရ်ကေ ဒီလ်စေဘူလာယာ",
+          "section": "",
+          "bookPage": 47,
+          "pdfPage": 57
+        },
+        {
+          "id": "gyarwin_121",
+          "number": 121,
+          "title": "မဒဒ်ကီဂျေ တူဟီအာစရာ",
+          "section": "",
+          "bookPage": 48,
+          "pdfPage": 58
+        },
+        {
+          "id": "gyarwin_122",
+          "number": 122,
+          "title": "ဂျစ်စေဒိလ်ပရ်",
+          "section": "",
+          "bookPage": 48,
+          "pdfPage": 58
+        },
+        {
+          "id": "gyarwin_123",
+          "number": 123,
+          "title": "ဘတ္ခ်ဟိုင်ဝစီလာတွတ်ကိုယာရ်",
+          "section": "",
+          "bookPage": 49,
+          "pdfPage": 59
+        },
+        {
+          "id": "gyarwin_124",
+          "number": 124,
+          "title": "ဟံဇတူဖွာနေမအာဆွီ",
+          "section": "",
+          "bookPage": 49,
+          "pdfPage": 59
+        },
+        {
+          "id": "gyarwin_125",
+          "number": 125,
+          "title": "ယေဟီအရ်ဇစိုနို",
+          "section": "",
+          "bookPage": 49,
+          "pdfPage": 59
+        },
+        {
+          "id": "gyarwin_126",
+          "number": 126,
+          "title": "ဂေါင်စွလ်အာဇမ်မအဒနေ",
+          "section": "",
+          "bookPage": 49,
+          "pdfPage": 59
+        },
+        {
+          "id": "gyarwin_127",
+          "number": 127,
+          "title": "ဂရ်တူပြီစာကီ",
+          "section": "",
+          "bookPage": 50,
+          "pdfPage": 60
+        },
+        {
+          "id": "gyarwin_128",
+          "number": 128,
+          "title": "ဂျိုကိုယီဒီလ်စေမိုရီ",
+          "section": "",
+          "bookPage": 50,
+          "pdfPage": 60
+        },
+        {
+          "id": "gyarwin_129",
+          "number": 129,
+          "title": "မန်ဂတေဟိုင် ကရ်သွခူဘျ",
+          "section": "ဟိုင်ယေတီအသံ",
+          "bookPage": 51,
+          "pdfPage": 61
+        },
+        {
+          "id": "gyarwin_130",
+          "number": 130,
+          "title": "ဖွာရ်ယာဒရတ်",
+          "section": "",
+          "bookPage": 51,
+          "pdfPage": 61
+        },
+        {
+          "id": "gyarwin_131",
+          "number": 131,
+          "title": "ယာနဂျီစလာမ် (ရှိုင်လင်္လာ)",
+          "section": "",
+          "bookPage": 52,
+          "pdfPage": 62
+        },
+        {
+          "id": "gyarwin_132",
+          "number": 132,
+          "title": "လာဟွတ်စေ",
+          "section": "",
+          "bookPage": 52,
+          "pdfPage": 62
+        },
+        {
+          "id": "gyarwin_133",
+          "number": 133,
+          "title": "ရှာဟေ့ဂျီလန်လာမကန်ပိုင်ဒါ",
+          "section": "",
+          "bookPage": 52,
+          "pdfPage": 62
+        },
+        {
+          "id": "gyarwin_134",
+          "number": 134,
+          "title": "ကျေးချီးပွရ်စီ",
+          "section": "",
+          "bookPage": 53,
+          "pdfPage": 63
+        },
+        {
+          "id": "gyarwin_135",
+          "number": 135,
+          "title": "ဘဒရ်နဘူဝဂ်မွတ်တဖွာ",
+          "section": "",
+          "bookPage": 54,
+          "pdfPage": 64
+        },
+        {
+          "id": "gyarwin_136",
+          "number": 136,
+          "title": "ဂရ်ယာရ်နာဟိုးစာကီ",
+          "section": "",
+          "bookPage": 55,
+          "pdfPage": 65
+        },
+        {
+          "id": "gyarwin_137",
+          "number": 137,
+          "title": "ခိုဒါကီကွတ်ရတ်",
+          "section": "",
+          "bookPage": 55,
+          "pdfPage": 65
+        },
+        {
+          "id": "gyarwin_138",
+          "number": 138,
+          "title": "ဒေလိုဂျာနေဘျေမွတ်တဖွာ",
+          "section": "",
+          "bookPage": 55,
+          "pdfPage": 65
+        },
+        {
+          "id": "gyarwin_139",
+          "number": 139,
+          "title": "ခါဆဒ်ရဂါဟိုဂေယီဟိုင်",
+          "section": "မဂျဘန္ဒာအသံ",
+          "bookPage": 56,
+          "pdfPage": 66
+        },
+        {
+          "id": "gyarwin_140",
+          "number": 140,
+          "title": "ရိုခေမိုနောင်ဝရ်တူ",
+          "section": "",
+          "bookPage": 56,
+          "pdfPage": 66
+        },
+        {
+          "id": "gyarwin_141",
+          "number": 141,
+          "title": "အိုင်ရှာဟေ့ရှာဟန်နာမြေတူ",
+          "section": "",
+          "bookPage": 56,
+          "pdfPage": 66
+        },
+        {
+          "id": "gyarwin_142",
+          "number": 142,
+          "title": "လာအေလာဟအစ်လောက်လာ ဘဇွန်ဂျီယိုဂျတ်ဘာ",
+          "section": "",
+          "bookPage": 57,
+          "pdfPage": 67
+        },
+        {
+          "id": "gyarwin_143",
+          "number": 143,
+          "title": "ယာကွတ်ဘိုအာလမ်",
+          "section": "",
+          "bookPage": 57,
+          "pdfPage": 67
+        },
+        {
+          "id": "gyarwin_144",
+          "number": 144,
+          "title": "ယာနူရွလ်အိုင်နေအာလေ့အဗာ",
+          "section": "",
+          "bookPage": 58,
+          "pdfPage": 68
+        },
+        {
+          "id": "gyarwin_145",
+          "number": 145,
+          "title": "ရေဝါယတ်ကရ်တေ",
+          "section": "အန်တလ်မဟဘွတ် အသံ",
+          "bookPage": 58,
+          "pdfPage": 68
+        },
+        {
+          "id": "gyarwin_146",
+          "number": 146,
+          "title": "ဟမာရာဝစီလာကာဖွီ",
+          "section": "",
+          "bookPage": 58,
+          "pdfPage": 68
+        },
+        {
+          "id": "gyarwin_147",
+          "number": 147,
+          "title": "အိုင်ယာရ်ဘေယာယေဂါ",
+          "section": "စိုရီ ရာဂနီ",
+          "bookPage": 58,
+          "pdfPage": 68
+        },
+        {
+          "id": "gyarwin_148",
+          "number": 148,
+          "title": "စပို့ကိုယီကျာကရေ",
+          "section": "ရှာဟေ့မရ်ဒန် အလိုက်",
+          "bookPage": 59,
+          "pdfPage": 69
+        },
+        {
+          "id": "gyarwin_149",
+          "number": 149,
+          "title": "မိုရီဒန်နေဂေါက့်ကေ",
+          "section": "",
+          "bookPage": 59,
+          "pdfPage": 69
+        },
+        {
+          "id": "gyarwin_150",
+          "number": 150,
+          "title": "ဒတ်တဂီရေမာ",
+          "section": "",
+          "bookPage": 60,
+          "pdfPage": 70
+        },
+        {
+          "id": "gyarwin_151",
+          "number": 151,
+          "title": "ဂေါင်စွလ်အာသွမ် ရှာဟေ့ဂျီလန်",
+          "section": "ဒေရေဒေရေအသံ",
+          "bookPage": 61,
+          "pdfPage": 71
+        },
+        {
+          "id": "gyarwin_152",
+          "number": 152,
+          "title": "ယာဝလီမောင်လာ",
+          "section": "",
+          "bookPage": 62,
+          "pdfPage": 72
+        },
+        {
+          "id": "gyarwin_153",
+          "number": 153,
+          "title": "မိုရေအပ္ပနာ ဂျလ်ဝါဒေခါ",
+          "section": "",
+          "bookPage": 62,
+          "pdfPage": 72
+        },
+        {
+          "id": "gyarwin_154",
+          "number": 154,
+          "title": "စိုနိုရေယေ အာရဇီဟမာရေ (ပြည့်စုံ)",
+          "section": "",
+          "bookPage": 62,
+          "pdfPage": 72
+        },
+        {
+          "id": "gyarwin_155",
+          "number": 155,
+          "title": "ယာမိုဟိုင်ယေဒင်န်",
+          "section": "",
+          "bookPage": 63,
+          "pdfPage": 73
+        },
+        {
+          "id": "gyarwin_156",
+          "number": 156,
+          "title": "တိုရာဒရ်ဒရာဟတ်",
+          "section": "",
+          "bookPage": 63,
+          "pdfPage": 73
+        },
+        {
+          "id": "gyarwin_157",
+          "number": 157,
+          "title": "ချွတ်ဂေယာရူယေဂျဟန်စေမာ",
+          "section": "",
+          "bookPage": 64,
+          "pdfPage": 74
+        },
+        {
+          "id": "gyarwin_158",
+          "number": 158,
+          "title": "ဘျေဟေဂျာဘာနဒရာ",
+          "section": "",
+          "bookPage": 64,
+          "pdfPage": 74
+        },
+        {
+          "id": "gyarwin_159",
+          "number": 159,
+          "title": "ပြီရေဖွိုင်ယာသ်",
+          "section": "",
+          "bookPage": 64,
+          "pdfPage": 74
+        },
+        {
+          "id": "gyarwin_160",
+          "number": 160,
+          "title": "ယေစလာမြေရာ",
+          "section": "",
+          "bookPage": 65,
+          "pdfPage": 75
+        },
+        {
+          "id": "gyarwin_161",
+          "number": 161,
+          "title": "ဒေလိုဂျာနေဂျနာဘျေမွတ်တဖွာ",
+          "section": "ဖွရာမူရှီ အလိုက်",
+          "bookPage": 65,
+          "pdfPage": 75
+        },
+        {
+          "id": "gyarwin_162",
+          "number": 162,
+          "title": "ဟမြီရှာဟာမြီယို",
+          "section": "တောင်ပြိုသခင်အချီး - ပြီရေအာဗစ်ရှား",
+          "bookPage": 65,
+          "pdfPage": 75
+        },
+        {
+          "id": "gyarwin_163",
+          "number": 163,
+          "title": "မဟာဘွတ်ဆွတ်ဟာနီ",
+          "section": "",
+          "bookPage": 65,
+          "pdfPage": 75
+        },
+        {
+          "id": "gyarwin_164",
+          "number": 164,
+          "title": "ဟိုင်အပ္ပကေဒရ်ပေ",
+          "section": "",
+          "bookPage": 66,
+          "pdfPage": 76
+        },
+        {
+          "id": "gyarwin_165",
+          "number": 165,
+          "title": "တူမာလွ၌မွလ်ကေ့ဘရ်မာမြေ",
+          "section": "တဘက်ဆွဲဒါဒါကာလူရှားဟ် အချီး",
+          "bookPage": 66,
+          "pdfPage": 76
+        },
+        {
+          "id": "gyarwin_166",
+          "number": 166,
+          "title": "ဝစီလာဂျိုဟမာရာဟိုင်",
+          "section": "ရှာဂိုလာမ်ဟိုစိန် ဒါဒါပြီရ် အချီး",
+          "bookPage": 66,
+          "pdfPage": 76
+        },
+        {
+          "id": "gyarwin_167",
+          "number": 167,
+          "title": "ဒေလာဘဂီရေ ဒါမနေ့ဘာကီ",
+          "section": "",
+          "bookPage": 67,
+          "pdfPage": 77
+        },
+        {
+          "id": "gyarwin_168",
+          "number": 168,
+          "title": "မြီရ်ဇအစ်ကတေရာ",
+          "section": "စာကီယာကျာပြေလာ",
+          "bookPage": 67,
+          "pdfPage": 77
+        },
+        {
+          "id": "gyarwin_169",
+          "number": 169,
+          "title": "ပြီရေမာ စာကီယိုဟာဒီ (အပါကြီး)",
+          "section": "",
+          "bookPage": 67,
+          "pdfPage": 77
+        },
+        {
+          "id": "gyarwin_170",
+          "number": 170,
+          "title": "အာဂျ်ဂျိရ်ကဘာရှိ",
+          "section": "",
+          "bookPage": 67,
+          "pdfPage": 77
+        },
+        {
+          "id": "gyarwin_171",
+          "number": 171,
+          "title": "နိုင်ယာလဂါဒိုမိုရေ",
+          "section": "",
+          "bookPage": 68,
+          "pdfPage": 78
+        },
+        {
+          "id": "gyarwin_172",
+          "number": 172,
+          "title": "တေရေဒရ်ပေဖွာရ်ယာဒ်",
+          "section": "မိုဟမ္မဒ်ကေအလ္လာ အလိုက်",
+          "bookPage": 68,
+          "pdfPage": 78
+        },
+        {
+          "id": "gyarwin_173",
+          "number": 173,
+          "title": "ဟမာရေပျံရှဝါခါဂျာ",
+          "section": "အာစာဝရီ",
+          "bookPage": 68,
+          "pdfPage": 78
+        },
+        {
+          "id": "gyarwin_174",
+          "number": 174,
+          "title": "ခါဂျာဂျီယာကေ့ကိုယီ",
+          "section": "ဂီယေ အလိုက်",
+          "bookPage": 69,
+          "pdfPage": 79
+        },
+        {
+          "id": "gyarwin_175",
+          "number": 175,
+          "title": "ရကမ်က၌ဟို ဆွေဖွတ်တေဟီ",
+          "section": "",
+          "bookPage": 69,
+          "pdfPage": 79
+        },
+        {
+          "id": "gyarwin_176",
+          "number": 176,
+          "title": "ဇွလ်ဖွကိုရူယေမိုနောင်ဝရ်",
+          "section": "ဒရ်ဒဒီလ်ကီ အလိုက်",
+          "bookPage": 69,
+          "pdfPage": 79
+        },
+        {
+          "id": "gyarwin_177",
+          "number": 177,
+          "title": "ဟရ်တွရတ်ခလ်ကမြေ့",
+          "section": "ဘေဟတ်",
+          "bookPage": 70,
+          "pdfPage": 80
+        },
+        {
+          "id": "gyarwin_178",
+          "number": 178,
+          "title": "ခါဂျခါဂျဂန် မိုအိုင်နွတ်ဒင်",
+          "section": "",
+          "bookPage": 70,
+          "pdfPage": 80
+        },
+        {
+          "id": "gyarwin_179",
+          "number": 179,
+          "title": "ကေ့ယာဟတ်နေမိုရီဒွန်းပရ်",
+          "section": "",
+          "bookPage": 71,
+          "pdfPage": 81
+        },
+        {
+          "id": "gyarwin_180",
+          "number": 180,
+          "title": "ရှာဟေ့ဝေလာယတ်ရှာဟေ့မာ",
+          "section": "နာဂိုရီသခင်အချီး",
+          "bookPage": 71,
+          "pdfPage": 81
+        },
+        {
+          "id": "gyarwin_181",
+          "number": 181,
+          "title": "ဟမာရေဟာမြီယိုရဟ်ဘရ်",
+          "section": "",
+          "bookPage": 71,
+          "pdfPage": 81
+        },
+        {
+          "id": "gyarwin_182",
+          "number": 182,
+          "title": "ဒိနိုဒွန္နယာမြေတိုမာရေ",
+          "section": "ရေစလာမ်မေရာ အလိုက်",
+          "bookPage": 71,
+          "pdfPage": 81
+        },
+        {
+          "id": "gyarwin_183",
+          "number": 183,
+          "title": "ဝစီလာတူဒီနို့ဒွန္နယာမြေ",
+          "section": "ရှာအတွာယီရစူလ် သခင်အချီး",
+          "bookPage": 72,
+          "pdfPage": 82
+        },
+        {
+          "id": "gyarwin_184",
+          "number": 184,
+          "title": "မွရ်ရှေ့ဒါမြေရာရှာအတွာယီ",
+          "section": "ဒါဒရတို့အသံ",
+          "bookPage": 72,
+          "pdfPage": 82
+        },
+        {
+          "id": "gyarwin_185",
+          "number": 185,
+          "title": "ပြီရေမာ ရှာအတွာယီ",
+          "section": "ဟာလေဒီလ်အသံ",
+          "bookPage": 73,
+          "pdfPage": 83
+        },
+        {
+          "id": "gyarwin_186",
+          "number": 186,
+          "title": "တူဝစီလာဟမာရာ",
+          "section": "",
+          "bookPage": 73,
+          "pdfPage": 83
+        },
+        {
+          "id": "gyarwin_187",
+          "number": 187,
+          "title": "အိုင်ရှာအတွာယီအာကာပီယာမိုရေ",
+          "section": "",
+          "bookPage": 73,
+          "pdfPage": 83
+        },
+        {
+          "id": "gyarwin_188",
+          "number": 188,
+          "title": "ရှာအတွာယီ မွရ်ရှေ့ဒေနာတွမ်",
+          "section": "",
+          "bookPage": 73,
+          "pdfPage": 83
+        },
+        {
+          "id": "gyarwin_189",
+          "number": 189,
+          "title": "ရိုခေမိုနောင်ဝရ်ကို ဒေခလာ",
+          "section": "",
+          "bookPage": 73,
+          "pdfPage": 83
+        },
+        {
+          "id": "gyarwin_190",
+          "number": 190,
+          "title": "ပြီရေဟမာရေ စွန်လေယေဟီးဖွရ်ယာဒ်",
+          "section": "",
+          "bookPage": 74,
+          "pdfPage": 84
+        },
+        {
+          "id": "gyarwin_191",
+          "number": 191,
+          "title": "ခေတူဒိလ်ဘရ် ဒိခ်လာအို",
+          "section": "",
+          "bookPage": 74,
+          "pdfPage": 84
+        },
+        {
+          "id": "gyarwin_192",
+          "number": 192,
+          "title": "စွန်လေဖွရ်ယာဒ်ကိုမျေရေ",
+          "section": "",
+          "bookPage": 74,
+          "pdfPage": 84
+        },
+        {
+          "id": "gyarwin_193",
+          "number": 193,
+          "title": "အပ္ပနာမြေတေရေပြီ (အပါကြီးအဆို)",
+          "section": "",
+          "bookPage": 74,
+          "pdfPage": 84
+        },
+        {
+          "id": "gyarwin_194",
+          "number": 194,
+          "title": "မိုင်ဟွတ်ဘေရှာအတွာယီ",
+          "section": "ဂီစူယေမွတ်တဖွာ အသံ",
+          "bookPage": 75,
+          "pdfPage": 85
+        },
+        {
+          "id": "gyarwin_195",
+          "number": 195,
+          "title": "အိုင်ရှာအတွာယီမရာ",
+          "section": "ဟိုင်ရေဟီအသံ",
+          "bookPage": 75,
+          "pdfPage": 85
+        },
+        {
+          "id": "gyarwin_196",
+          "number": 196,
+          "title": "ယာရှာဟေ့ဝါဟေ့ဒါတေ့နိုမာ",
+          "section": "ယာရဟ်မတွလ် အလိုက်",
+          "bookPage": 75,
+          "pdfPage": 85
+        },
+        {
+          "id": "gyarwin_197",
+          "number": 197,
+          "title": "တေရာဒရ်ကေ့စေဝါ",
+          "section": "တေရာစေဝါနဟီး အလိုက်",
+          "bookPage": 76,
+          "pdfPage": 86
+        },
+        {
+          "id": "gyarwin_198",
+          "number": 198,
+          "title": "မိုရီဒွန်ကို ရဲဟ်နိုမာယီ",
+          "section": "",
+          "bookPage": 76,
+          "pdfPage": 86
+        },
+        {
+          "id": "gyarwin_199",
+          "number": 199,
+          "title": "ခမ္ဘီရေမာလီဂျိုပြီရေမာ",
+          "section": "",
+          "bookPage": 76,
+          "pdfPage": 86
+        },
+        {
+          "id": "gyarwin_200",
+          "number": 200,
+          "title": "ဇယာရဒ်ကရ်တေ့ရဟီဟိုဂျီ",
+          "section": "",
+          "bookPage": 76,
+          "pdfPage": 86
+        },
+        {
+          "id": "gyarwin_201",
+          "number": 201,
+          "title": "ယာပြီအာဂျာ အာစရာဟမာရေ",
+          "section": "",
+          "bookPage": 76,
+          "pdfPage": 86
+        },
+        {
+          "id": "gyarwin_202",
+          "number": 202,
+          "title": "ဒေလာဘဂီရေ ဒါမံနဲနအတွာယီ",
+          "section": "အပါကြီး",
+          "bookPage": 77,
+          "pdfPage": 87
+        },
+        {
+          "id": "gyarwin_203",
+          "number": 203,
+          "title": "ဇေရဟာမျေ ကွန်နဇရ်",
+          "section": "အဇလ်မျေအသံ",
+          "bookPage": 77,
+          "pdfPage": 87
+        },
+        {
+          "id": "gyarwin_204",
+          "number": 204,
+          "title": "ကျွန်နဇရ်ဘရ် ဟာလေ့မာရာ",
+          "section": "ချွတ်ပ်ချိုပါကေ့ အသံ",
+          "bookPage": 77,
+          "pdfPage": 87
+        },
+        {
+          "id": "gyarwin_205",
+          "number": 205,
+          "title": "ဒီနို့ဒွန္နယာမျေ မိုရီဒွန်ကေ့",
+          "section": "စဲဟရေနစီမာ အသံ",
+          "bookPage": 78,
+          "pdfPage": 88
+        },
+        {
+          "id": "gyarwin_206",
+          "number": 206,
+          "title": "မာမိုရီဒါန်စူဟေ့တူ",
+          "section": "ယာအေလာဟလ်အောင်ဝလီ အသံ",
+          "bookPage": 78,
+          "pdfPage": 88
+        },
+        {
+          "id": "gyarwin_207",
+          "number": 207,
+          "title": "အပ္ပနေမောင်လာကီး",
+          "section": "",
+          "bookPage": 78,
+          "pdfPage": 88
+        },
+        {
+          "id": "gyarwin_208",
+          "number": 208,
+          "title": "မိုင်ဟွန် မိုရီဒါန်တူရီ",
+          "section": "မိုင်ဟွန်ဘိုကာရန်တူ အသံ",
+          "bookPage": 78,
+          "pdfPage": 88
+        },
+        {
+          "id": "gyarwin_209",
+          "number": 209,
+          "title": "ယာပြီရေဘေယာရေ့",
+          "section": "",
+          "bookPage": 78,
+          "pdfPage": 88
+        },
+        {
+          "id": "gyarwin_210",
+          "number": 210,
+          "title": "အာဂျ်မိုင်နေခိုဒါကို",
+          "section": "",
+          "bookPage": 79,
+          "pdfPage": 89
+        },
+        {
+          "id": "gyarwin_211",
+          "number": 211,
+          "title": "ပကာရ်တာတွံဟာတ်",
+          "section": "",
+          "bookPage": 79,
+          "pdfPage": 89
+        },
+        {
+          "id": "gyarwin_212",
+          "number": 212,
+          "title": "တန်မန်ဂျာမာရာ",
+          "section": "",
+          "bookPage": 79,
+          "pdfPage": 89
+        },
+        {
+          "id": "gyarwin_213",
+          "number": 213,
+          "title": "ယာရိုလ်ဒရ်ဒိလ်",
+          "section": "",
+          "bookPage": 79,
+          "pdfPage": 89
+        },
+        {
+          "id": "gyarwin_214",
+          "number": 214,
+          "title": "မြေရာဝစီလာဟိုင်တူရှာ",
+          "section": "",
+          "bookPage": 79,
+          "pdfPage": 89
+        },
+        {
+          "id": "gyarwin_215",
+          "number": 215,
+          "title": "လေခွန်ကျာရွတ်ဘယေဒရ်ဂျာ",
+          "section": "ရှာဘဒရ်၏ အချီးဂဇလ်များ",
+          "bookPage": 80,
+          "pdfPage": 90
+        },
+        {
+          "id": "gyarwin_216",
+          "number": 216,
+          "title": "မိုရီဒွန်ကိုဖွရ်ကတေ့ဂမ်မြေ",
+          "section": "ဘိုင်ရွန် - နူရေ့အလီအသံ",
+          "bookPage": 80,
+          "pdfPage": 90
+        },
+        {
+          "id": "gyarwin_217",
+          "number": 217,
+          "title": "အာဆွီမြေဇာရ် မအာမဒဒ်",
+          "section": "ဘျေဖွသွလေ ပန်ဂျတံအသံ",
+          "bookPage": 80,
+          "pdfPage": 90
+        },
+        {
+          "id": "gyarwin_218",
+          "number": 218,
+          "title": "ဂမိုရန်ဂျိုဒီလ်စေ့",
+          "section": "ဘိုင်ရဝီ ကောင်ဝါလ်အလိုက်",
+          "bookPage": 80,
+          "pdfPage": 90
+        },
+        {
+          "id": "gyarwin_219",
+          "number": 219,
+          "title": "ရှာဘဒရ်တအ်လီမြေ့မာရာ",
+          "section": "အာစာဝရီ အလိုက်",
+          "bookPage": 81,
+          "pdfPage": 91
+        },
+        {
+          "id": "gyarwin_220",
+          "number": 220,
+          "title": "ဝစီလာဒိုဂျဟာန်ပါယာ",
+          "section": "တိုရီဘို့တွမ်မြေ အလိုက်",
+          "bookPage": 81,
+          "pdfPage": 91
+        },
+        {
+          "id": "gyarwin_221",
+          "number": 221,
+          "title": "ဝစီလာယေမာ ရှာဘဒရ်",
+          "section": "ဘျေဟတ္တိဟရ်တရပ် အလိုက်",
+          "bookPage": 82,
+          "pdfPage": 94
+        },
+        {
+          "id": "gyarwin_222",
+          "number": 222,
+          "title": "မိုရီဒါန်ကျာအချေကစ်မတ်",
+          "section": "",
+          "bookPage": 82,
+          "pdfPage": 94
+        },
+        {
+          "id": "gyarwin_223",
+          "number": 223,
+          "title": "မကဘူလေစွတ်ဟန်ရှာဘဒရ်",
+          "section": "",
+          "bookPage": 82,
+          "pdfPage": 94
+        },
+        {
+          "id": "gyarwin_224",
+          "number": 224,
+          "title": "ဒတ်တဂီရီပြီရေ့မကဘူလ်",
+          "section": "အန်ဒရင်ဂန် အလိုက်",
+          "bookPage": 83,
+          "pdfPage": 95
+        },
+        {
+          "id": "gyarwin_225",
+          "number": 225,
+          "title": "ပြီရေမာရှာဘဒရ်ဒေလိုတံနိူဂျာန်ဖွေဒါ",
+          "section": "",
+          "bookPage": 83,
+          "pdfPage": 95
+        },
+        {
+          "id": "gyarwin_226",
+          "number": 226,
+          "title": "တူပြီရေ့စာကီး",
+          "section": "အောက်လာဟို့ဘာကီ အလိုက်",
+          "bookPage": 84,
+          "pdfPage": 96
+        },
+        {
+          "id": "gyarwin_227",
+          "number": 227,
+          "title": "ရှာဟေ့အတွာယီစေဝါ",
+          "section": "",
+          "bookPage": 84,
+          "pdfPage": 96
+        },
+        {
+          "id": "gyarwin_228",
+          "number": 228,
+          "title": "အပ္ပနာမျေတေ့ရေပြီရ်",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 84,
+          "pdfPage": 96
+        },
+        {
+          "id": "gyarwin_229",
+          "number": 229,
+          "title": "မိုင်ဟွန်စာယီလ်တိုမာရာ",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 85,
+          "pdfPage": 97
+        },
+        {
+          "id": "gyarwin_230",
+          "number": 230,
+          "title": "ယာရှဖွီအိုနာ",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 85,
+          "pdfPage": 97
+        },
+        {
+          "id": "gyarwin_231",
+          "number": 231,
+          "title": "ရဟမာနစ်ရဟမ်နာ",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 85,
+          "pdfPage": 97
+        },
+        {
+          "id": "gyarwin_232",
+          "number": 232,
+          "title": "ဘရာယေအာလေ့အာဘာမျေရာ",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 86,
+          "pdfPage": 98
+        },
+        {
+          "id": "gyarwin_233",
+          "number": 233,
+          "title": "ယာရပ်ဂိုနာဘယ္ခ်ရှေဒေ",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 86,
+          "pdfPage": 98
+        },
+        {
+          "id": "gyarwin_234",
+          "number": 234,
+          "title": "အေ့လာဟီတဖွီလေ့",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 86,
+          "pdfPage": 98
+        },
+        {
+          "id": "gyarwin_235",
+          "number": 235,
+          "title": "ဘရာယေမွတ်တဖွာပျံ့ရာ",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 86,
+          "pdfPage": 98
+        },
+        {
+          "id": "gyarwin_236",
+          "number": 236,
+          "title": "ဟမ်နေပြီရ်ရှေခိုဒါ",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 87,
+          "pdfPage": 99
+        },
+        {
+          "id": "gyarwin_237",
+          "number": 237,
+          "title": "ကီးဂျေအာစန်",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 87,
+          "pdfPage": 99
+        },
+        {
+          "id": "gyarwin_238",
+          "number": 238,
+          "title": "ဝါရေစေအန်ဘေယာကေ့",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 87,
+          "pdfPage": 99
+        },
+        {
+          "id": "gyarwin_239",
+          "number": 239,
+          "title": "ယာရတ်ဘျေဘျေဟတ်",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 88,
+          "pdfPage": 100
+        },
+        {
+          "id": "gyarwin_240",
+          "number": 240,
+          "title": "မိုင်ဟွန်အပ္ပကာ",
+          "section": "ဒိုအာတော်များ",
+          "bookPage": 88,
+          "pdfPage": 100
+        },
+        {
+          "id": "gyarwin_241",
+          "number": 241,
+          "title": "နောက်ဆက်တွဲ (၁) ဆွာလ်လာရပ်ဘ်ဘို့နာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 89,
+          "pdfPage": 101
+        },
+        {
+          "id": "gyarwin_242",
+          "number": 242,
+          "title": "နောက်ဆက်တွဲ (၂) ယာရပ်ဘမတ်ကတဝပ်ဆွဖွာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 89,
+          "pdfPage": 101
+        },
+        {
+          "id": "gyarwin_243",
+          "number": 243,
+          "title": "နောက်ဆက်တွဲ (၃) ရတ်ဘေ့စလ်လွန်",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 89,
+          "pdfPage": 101
+        },
+        {
+          "id": "gyarwin_244",
+          "number": 244,
+          "title": "နောက်ဆက်တွဲ (၄) ယာဖွပ်တာ အလာယောင်လာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 90,
+          "pdfPage": 102
+        },
+        {
+          "id": "gyarwin_245",
+          "number": 245,
+          "title": "နောက်ဆက်တွဲ (၅) လေ့ဇမြင့်စေ့ တာဖွလပ်",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 90,
+          "pdfPage": 102
+        },
+        {
+          "id": "gyarwin_246",
+          "number": 246,
+          "title": "နောက်ဆက်တွဲ (၆) ယာရတ်ဘတ်စမာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 90,
+          "pdfPage": 102
+        },
+        {
+          "id": "gyarwin_247",
+          "number": 247,
+          "title": "နောက်ဆက်တွဲ (၇) နတဝပ်စလ်ဘီလ်ဂျလာလာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 90,
+          "pdfPage": 102
+        },
+        {
+          "id": "gyarwin_248",
+          "number": 248,
+          "title": "နောက်ဆက်တွဲ (၈) ယာမန်ကဒ်ဟသွာရ်",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 90,
+          "pdfPage": 102
+        },
+        {
+          "id": "gyarwin_249",
+          "number": 249,
+          "title": "နောက်ဆက်တွဲ (၉) ဟဒါယာဒစ်စိုရာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 91,
+          "pdfPage": 103
+        },
+        {
+          "id": "gyarwin_250",
+          "number": 250,
+          "title": "နောက်ဆက်တွဲ (၁၀) ဆွလ္လာတွလ္လာ အလာလ်ဟာဒီ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 91,
+          "pdfPage": 103
+        },
+        {
+          "id": "gyarwin_251",
+          "number": 251,
+          "title": "နောက်ဆက်တွဲ (၁၁) ခွတ်သယမီနာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 91,
+          "pdfPage": 103
+        },
+        {
+          "id": "gyarwin_252",
+          "number": 252,
+          "title": "နောက်ဆက်တွဲ (၁၂) ဆွာလ်လူအလာ မအဒနီလ်",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 91,
+          "pdfPage": 103
+        },
+        {
+          "id": "gyarwin_253",
+          "number": 253,
+          "title": "နောက်ဆက်တွဲ (၁၃) အပ်ဆွလာတို့ဒါယဌ်",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 92,
+          "pdfPage": 104
+        },
+        {
+          "id": "gyarwin_254",
+          "number": 254,
+          "title": "နောက်ဆက်တွဲ (၁၄) ရဟမာနွရ်ဟမ်နာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 92,
+          "pdfPage": 104
+        },
+        {
+          "id": "gyarwin_255",
+          "number": 255,
+          "title": "နောက်ဆက်တွဲ (၁၅) အစ္စမို့ဟူတွာဟာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 92,
+          "pdfPage": 104
+        },
+        {
+          "id": "gyarwin_256",
+          "number": 256,
+          "title": "နောက်ဆက်တွဲ (၁၆) အောင်လာရပ်ဘို့နာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 92,
+          "pdfPage": 104
+        },
+        {
+          "id": "gyarwin_257",
+          "number": 257,
+          "title": "နောက်ဆက်တွဲ (၁၇) ယာရစူလွလ္လာဟေ့ (အာရဘီ)",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 93,
+          "pdfPage": 105
+        },
+        {
+          "id": "gyarwin_258",
+          "number": 258,
+          "title": "နောက်ဆက်တွဲ (၁၈) အောင်လာဟူအောင်လာ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 93,
+          "pdfPage": 105
+        },
+        {
+          "id": "gyarwin_259",
+          "number": 259,
+          "title": "နောက်ဆက်တွဲ (၁၉) အန်တယာဟဗီဗီ",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 93,
+          "pdfPage": 105
+        },
+        {
+          "id": "gyarwin_260",
+          "number": 260,
+          "title": "မိုရီဒါန်ကယာ အချေကစ္စမတ် (အချီး)",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 93,
+          "pdfPage": 105
+        },
+        {
+          "id": "gyarwin_261",
+          "number": 261,
+          "title": "ရာပြည့်သခင်ကြီးရေးစပ်သော ဂဇလ် (၁၃၂၃ / ၁၉၆၂)",
+          "section": "နောက်ဆက်တွဲ",
+          "bookPage": 94,
+          "pdfPage": 106
+        },
+        {
+          "id": "gyarwin_262",
+          "number": 262,
+          "title": "လက်ရေးမူ စာမျက်နှာ (၁)",
+          "section": "လက်ရေးမူ",
+          "bookPage": 95,
+          "pdfPage": 107
+        },
+        {
+          "id": "gyarwin_263",
+          "number": 263,
+          "title": "လက်ရေးမူ စာမျက်နှာ (၂)",
+          "section": "လက်ရေးမူ",
+          "bookPage": 96,
+          "pdfPage": 108
+        },
+        {
+          "id": "gyarwin_264",
+          "number": 264,
+          "title": "လက်ရေးမူ စာမျက်နှာ (၃)",
+          "section": "လက်ရေးမူ",
+          "bookPage": 97,
+          "pdfPage": 109
+        },
+        {
+          "id": "gyarwin_265",
+          "number": 265,
+          "title": "လက်ရေးမူ စာမျက်နှာ (၄)",
+          "section": "လက်ရေးမူ",
+          "bookPage": 98,
+          "pdfPage": 110
+        }
+      ]
+    }
+  ]
+}
