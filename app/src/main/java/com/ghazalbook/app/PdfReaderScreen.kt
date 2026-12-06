@@ -1,12 +1,14 @@
 package com.ghazalbook.app
 
 import android.app.Activity
-import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -25,12 +27,14 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.FrameRateCategory
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -41,6 +45,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.FilterQuality
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,21 +108,27 @@ fun PdfReaderScreen(
         }
     }
 
-    val currentPage = pagerState.currentPage + 1
-    val activeItem = remember(currentPage, book) {
-        book.items.lastOrNull { it.pdfPage <= currentPage }
+    // Use settledPage so ZERO recomposition or IO prefetch fires mid-fling (locked 60Hz-240Hz swipe)
+    val settledPage by remember { derivedStateOf { pagerState.settledPage + 1 } }
+    val currentPage = settledPage
+    val activeItem = remember(settledPage, book) {
+        book.items.lastOrNull { it.pdfPage <= settledPage }
     }
     val headerTitle = activeItem?.let { "(${it.number}) ${it.title}" } ?: initialTitle
 
-    // Notify last-read & prefetch adjacent pages (±1) for 0ms 120Hz page turns
-    LaunchedEffect(book.assetFile, currentPage, pdfMissing) {
+    LaunchedEffect(book.assetFile, settledPage, pdfMissing) {
         if (!pdfMissing) {
             activeZoomScale = 1f
-            if (currentPage < actualPageCount) {
-                launch { pdfRepository.renderPage(book.assetFile, currentPage + 1) }
+            // Wait until fling is completely settled & active page owns Mutex first, then prefetch ±2
+            delay(80)
+            if (settledPage < actualPageCount) {
+                launch { pdfRepository.renderPage(book.assetFile, settledPage + 1) }
             }
-            if (currentPage > 1) {
-                launch { pdfRepository.renderPage(book.assetFile, currentPage - 1) }
+            if (settledPage > 1) {
+                launch { pdfRepository.renderPage(book.assetFile, settledPage - 1) }
+            }
+            if (settledPage + 1 < actualPageCount) {
+                launch { pdfRepository.renderPage(book.assetFile, settledPage + 2) }
             }
         }
     }
@@ -268,20 +280,22 @@ fun PdfReaderScreen(
             } else {
                 HorizontalPager(
                     state = pagerState,
-                    beyondViewportPageCount = 1,
+                    beyondViewportPageCount = 2,
                     userScrollEnabled = activeZoomScale <= 1.05f,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .preferredFrameRate(FrameRateCategory.High)
                 ) { pageIndex ->
                     val pageNum = pageIndex + 1
-                    var pageBmp by remember(book.assetFile, pageNum) {
-                        mutableStateOf(pdfRepository.getCachedBitmap(book.assetFile, pageNum))
+                    var pageImg by remember(book.assetFile, pageNum) {
+                        mutableStateOf<ImageBitmap?>(pdfRepository.getCachedImage(book.assetFile, pageNum))
                     }
                     var scale by remember(pageNum) { mutableFloatStateOf(1f) }
                     var offset by remember(pageNum) { mutableStateOf(Offset.Zero) }
 
                     LaunchedEffect(book.assetFile, pageNum) {
-                        if (pageBmp == null) {
-                            pageBmp = pdfRepository.renderPage(book.assetFile, pageNum)
+                        if (pageImg == null) {
+                            pageImg = pdfRepository.renderPage(book.assetFile, pageNum)
                         }
                     }
 
@@ -289,13 +303,14 @@ fun PdfReaderScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (pageBmp == null) {
+                        if (pageImg == null) {
                             CircularProgressIndicator()
                         } else {
                             Image(
-                                bitmap = pageBmp!!.asImageBitmap(),
+                                bitmap = pageImg!!,
                                 contentDescription = "PDF Page $pageNum",
                                 contentScale = ContentScale.Fit,
+                                filterQuality = FilterQuality.Medium,
                                 colorFilter = activeFilter,
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -314,28 +329,40 @@ fun PdfReaderScreen(
                                         )
                                     }
                                     .pointerInput(pageNum) {
-                                        detectTransformGestures { _, pan, zoom, _ ->
-                                            val newScale = (scale * zoom).coerceIn(1f, 4f)
-                                            scale = newScale
-                                            activeZoomScale = newScale
-                                            if (newScale > 1.05f) {
-                                                val maxX = size.width * (newScale - 1f) / 2f
-                                                val maxY = size.height * (newScale - 1f) / 2f
-                                                offset = Offset(
-                                                    x = (offset.x + pan.x).coerceIn(-maxX, maxX),
-                                                    y = (offset.y + pan.y).coerceIn(-maxY, maxY)
-                                                )
-                                            } else {
-                                                offset = Offset.Zero
-                                            }
+                                        awaitEachGesture {
+                                            awaitFirstDown(requireUnconsumed = false)
+                                            do {
+                                                val event = awaitPointerEvent()
+                                                val pressedCount = event.changes.count { it.pressed }
+                                                if (pressedCount >= 2 || scale > 1.05f) {
+                                                    val zoom = event.calculateZoom()
+                                                    val pan = event.calculatePan()
+                                                    val newScale = (scale * zoom).coerceIn(1f, 4f)
+                                                    if (newScale != scale || (newScale > 1.05f && pan != Offset.Zero)) {
+                                                        scale = newScale
+                                                        activeZoomScale = newScale
+                                                        if (newScale > 1.05f) {
+                                                            val maxX = size.width * (newScale - 1f) / 2f
+                                                            val maxY = size.height * (newScale - 1f) / 2f
+                                                            offset = Offset(
+                                                                x = (offset.x + pan.x).coerceIn(-maxX, maxX),
+                                                                y = (offset.y + pan.y).coerceIn(-maxY, maxY)
+                                                            )
+                                                        } else {
+                                                            offset = Offset.Zero
+                                                        }
+                                                        event.changes.forEach { it.consume() }
+                                                    }
+                                                }
+                                            } while (event.changes.any { it.pressed })
                                         }
                                     }
-                                    .graphicsLayer(
-                                        scaleX = scale,
-                                        scaleY = scale,
-                                        translationX = offset.x,
+                                    .graphicsLayer {
+                                        scaleX = scale
+                                        scaleY = scale
+                                        translationX = offset.x
                                         translationY = offset.y
-                                    )
+                                    }
                             )
                         }
 

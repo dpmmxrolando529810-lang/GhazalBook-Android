@@ -1,5 +1,8 @@
 package com.ghazalbook.app
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class TocItem(
     val id: String,
     val bookId: String,
@@ -12,9 +15,14 @@ data class TocItem(
     val bookPage: Int,
     val pdfPage: Int,
     val normalizedTitle: String,
-    val normalizedSection: String
+    val normalizedSection: String,
+    val displayMeta: String,
+    val letterGroup: String,
+    val alphaIndex: Int,
+    val bookOrd: Int
 )
 
+@Immutable
 data class BookInfo(
     val id: String,
     val title: String,
