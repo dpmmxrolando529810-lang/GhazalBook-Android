@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ဂဇလ်စာအုပ်" />
+  <meta name="theme-color" content="#047857" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>ဂဇလ်စာအုပ် — Offline Reader</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root { --bg:#f8fafc; --surface:#ffffff; --text:#0f172a; --muted:#64748b; --primary:#047857; --border:#e2e8f0; --chip:#e2e8f0; }
+    [data-theme="dark"] { --bg:#0f172a; --surface:#1e293b; --text:#f8fafc; --muted:#94a3b8; --primary:#34d399; --border:#334155; --chip:#334155; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Myanmar",sans-serif; background:var(--bg); color:var(--text); height:100dvh; overflow:hidden; }
+    .app { display:flex; height:100dvh; width:100vw; }
+    .toc-pane { width:100%; display:flex; flex-direction:column; border-right:1px solid var(--border); background:var(--bg); }
+    .reader-pane { display:none; flex:1; flex-direction:column; background:#eceff1; position:relative; }
+    .reader-pane.active { display:flex; }
+    @media (min-width: 768px) {
+      .toc-pane { width:380px; flex-shrink:0; display:flex !important; }
+      .reader-pane { display:flex !important; }
+      #backBtn { display:none !important; }
+    }
+    header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:var(--surface); border-bottom:1px solid var(--border); }
+    header h1 { margin:0; font-size:18px; }
+    .sub { font-size:12px; color:var(--muted); }
+    .icon-btn { background:none; border:1px solid var(--border); color:var(--text); border-radius:10px; padding:6px 10px; font-size:13px; cursor:pointer; }
+    .search-box { padding:8px 12px; background:var(--surface); }
+    .search-box input { width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:15px; }
+    .tabs { display:flex; background:var(--surface); border-bottom:1px solid var(--border); }
+    .tab { flex:1; padding:10px; text-align:center; border:none; background:none; color:var(--muted); font-weight:600; cursor:pointer; border-bottom:2px solid transparent; }
+    .tab.active { color:var(--primary); border-bottom-color:var(--primary); }
+    .chips { display:flex; gap:6px; overflow-x:auto; padding:8px 12px; scrollbar-width:none; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chip { flex-shrink:0; padding:6px 11px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px; cursor:pointer; }
+    .chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .list { flex:1; overflow-y:auto; padding:8px 12px; -webkit-overflow-scrolling:touch; }
+    .hdr { background:var(--chip); padding:6px 12px; border-radius:8px; font-weight:700; margin:10px 0 6px; display:flex; justify-content:space-between; font-size:14px; }
+    .card { display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px; background:var(--surface); border:1px solid var(--border); margin-bottom:8px; cursor:pointer; }
+    .badge { min-width:40px; height:40px; border-radius:10px; background:rgba(4,120,87,0.14); color:var(--primary); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; }
+    .card-title { font-weight:600; font-size:14px; }
+    .card-meta { font-size:12px; color:var(--muted); margin-top:2px; }
+    .canvas-wrap { flex:1; overflow:auto; display:flex; align-items:flex-start; justify-content:center; padding:8px; -webkit-overflow-scrolling:touch; }
+    .canvas-wrap.night { background:#121212; }
+    .canvas-wrap.night canvas { filter:invert(1) hue-rotate(180deg); }
+    canvas { max-width:100%; height:auto; box-shadow:0 4px 16px rgba(0,0,0,0.15); border-radius:4px; }
+    .reader-bar { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--surface); border-top:1px solid var(--border); }
+  </style>
+</head>
+<body>
+<div class="app">
+  <section class="toc-pane" id="tocPane">
+    <header>
+      <div>
+        <h1>ဂဇလ်စာအုပ်</h1>
+        <div class="sub" id="countLabel">ဖွင့်နေသည်...</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" id="themeBtn">🌙</button>
+      </div>
+    </header>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="မာတိကာ၊ နံပါတ် (150) သို့မဟုတ် အသံ ရိုက်ရှာပါ..." />
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="all">အားလုံး</button>
+      <button class="tab" data-tab="barawin">ဗာရဝင်</button>
+      <button class="tab" data-tab="gyarwin">ဂျာရဝင်</button>
+    </div>
+    <div class="chips" id="chipsRow"></div>
+    <div class="list" id="listContainer"></div>
+  </section>
+
+  <section class="reader-pane" id="readerPane">
+    <header>
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <button class="icon-btn" id="backBtn">←</button>
+        <div style="min-width:0;">
+          <div id="readerTitle" style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">စာအုပ်ရွေးပါ</div>
+          <div id="readerSub" class="sub">100% Offline Ready</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" id="wakeBtn" title="Screen Keep-Awake">💡</button>
+        <button class="icon-btn" id="paperBtn" title="Paper Mode">🎨</button>
+      </div>
+    </header>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="pdfCanvas"></canvas>
+    </div>
+    <div class="reader-bar">
+      <button class="icon-btn" id="prevBtn">◀ ရှေ့</button>
+      <span id="pageLabel" style="font-weight:700;">- / -</span>
+      <button class="icon-btn" id="nextBtn">နောက် ▶</button>
+    </div>
+  </section>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const MY_DIGITS = {'၀':'0','၁':'1','၂':'2','၃':'3','၄':'4','၅':'5','၆':'6','၇':'7','၈':'8','၉':'9'};
+const ALPHA_ORDER = ["က","ခ","ဂ","စ","ဆ","ဇ","တ","ဒ","န","ပ","ဖ","ဗ/ဘ","မ","ယ","ရ/ရှ","လ","ဝ","ဟ","အ","အခြား"];
+const SPECIAL = new Set(["ဒိုအာ","နောက်ဆက်တွဲ","လက်ရေးမူ"]);
+let books=[], allItems=[], currentTab='all', isAlpha=false, activeChip=null, paperMode=0, wakeLock=null;
+let pdfDocs={}, currentBook=null, currentPage=1, totalPages=1;
+
+function isPureNum(s){ return /^[0-9၀-၉\s()\-.,]+$/.test(s) && /[0-9၀-၉]/.test(s); }
+function normalize(s){
+  const pure = isPureNum(s);
+  let out='';
+  for (const ch of s.toLowerCase()){
+    if (/[\s()\-_.,။၊/"'့း]/.test(ch)) continue;
+    if (pure && MY_DIGITS[ch]) out += MY_DIGITS[ch];
+    else if (!pure && ch==='၀') out += 'ဝ';
+    else if (!pure && MY_DIGITS[ch]) out += MY_DIGITS[ch];
+    else if (ch==='ဗ') out += 'ဘ';
+    else if (ch==='ဋ'||ch==='ဌ') out += 'တ';
+    else if (ch==='ဍ'||ch==='ဎ') out += 'ဒ';
+    else if (ch==='ဏ') out += 'န';
+    else if (ch==='ဠ') out += 'လ';
+    else if (ch==='ဿ') out += 'သ';
+    else out += ch;
+  }
+  return out;
+}
+function skeleton(s){ return [...normalize(s)].filter(c => (c>='က'&&c<='အ')||/[a-z0-9]/.test(c)).join(''); }
+function letterGroup(t){
+  const f = (t||'').trim()[0];
+  if (!f) return "အခြား";
+  if (f==='က') return "က"; if (f==='ခ') return "ခ"; if ('ဂဃင'.includes(f)) return "ဂ";
+  if (f==='စ') return "စ"; if (f==='ဆ') return "ဆ"; if ('ဇဈ'.includes(f)) return "ဇ";
+  if ('တထဋဌ'.includes(f)) return "တ"; if ('ဒဓဍဎ'.includes(f)) return "ဒ"; if ('နဏ'.includes(f)) return "န";
+  if (f==='ပ') return "ပ"; if (f==='ဖ') return "ဖ"; if ('ဗဘ'.includes(f)) return "ဗ/ဘ";
+  if (f==='မ') return "မ"; if (f==='ယ') return "ယ"; if (f==='ရ') return "ရ/ရှ";
+  if ('လဠ'.includes(f)) return "လ"; if ('ဝ၀'.includes(f)) return "ဝ"; if ('ဟသ'.includes(f)) return "ဟ";
+  if ('အဧဩဥဦဣဤ'.includes(f)) return "အ"; return "အခြား";
+}
+
+function scoreMatch(item, raw){
+  const q = normalize(raw.trim());
+  if (!q) return 1;
+  if (String(item.number)===q) return 100;
+  if (item.nTitle.startsWith(q)) return 90;
+  if (item.nTitle.includes(q)) return 75;
+  if (item.nSec.includes(q)) return 55;
+  if (String(item.number).startsWith(q)||String(item.bookPage)===q) return 45;
+  const toks = raw.trim().split(/\s+/).map(normalize).filter(Boolean);
+  if (toks.length>1 && toks.every(t=>(item.nTitle+' '+item.nSec).includes(t))) return 65;
+  const qs = skeleton(raw);
+  if (qs.length>=2 && item.skel.includes(qs)) return 30;
+  return 0;
+}
+
+function renderChips(){
+  const row = document.getElementById('chipsRow');
+  const q = document.getElementById('searchInput').value.trim();
+  const chips = [
+    {id:'__NUM__', label:'၁→၂၄၀', active:!isAlpha && !activeChip && !q},
+    {id:'__ALP__', label:'က→အ', active:isAlpha && !activeChip && !q},
+    ...["က","ခ","ဂ","စ","ဆ","ဇ","တ","ဒ","န","ပ","ဖ","ဗ/ဘ","မ","ယ","ရ/ရှ","လ","ဝ","ဟ","အ","ဒိုအာ","နောက်ဆက်တွဲ","လက်ရေးမူ"]
+      .map(c=>({id:c, label:c, active:activeChip===c}))
+  ];
+  row.innerHTML = chips.map(c=>`<button class="chip ${c.active?'active':''}" data-c="${c.id}">${c.label}</button>`).join('');
+  row.querySelectorAll('.chip').forEach(btn=>btn.onclick=()=>{
+    const c = btn.dataset.c;
+    document.getElementById('searchInput').value='';
+    if (c==='__NUM__'){ isAlpha=false; activeChip=null; renderList(); }
+    else if (c==='__ALP__'){ isAlpha=true; activeChip=null; renderList(); }
+    else if (isAlpha && !SPECIAL.has(c)){
+      activeChip=null; renderList();
+      const el = document.getElementById('hdr_'+c);
+      if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    } else {
+      activeChip = (activeChip===c)?null:c; renderList();
+    }
+    renderChips();
+  });
+}
+
+function renderList(){
+  const q = document.getElementById('searchInput').value.trim();
+  let items = allItems.filter(it => currentTab==='all' || it.bookId===currentTab);
+  const cont = document.getElementById('listContainer');
+  if (q){
+    items = items.map(it=>({it, s:scoreMatch(it,q)})).filter(x=>x.s>0)
+      .sort((a,b)=>b.s-a.s || a.it.bookOrd-b.it.bookOrd || a.it.number-b.it.number).map(x=>x.it);
+    document.getElementById('countLabel').textContent = `စုစုပေါင်း ${items.length} ပုဒ်`;
+    cont.innerHTML = items.map(cardHtml).join('') || '<p style="text-align:center;color:var(--muted);margin-top:40px;">ရှာဖွေမှုနှင့် ကိုက်ညီသော ဂဇလ်မတွေ့ပါ</p>';
+  } else if (isAlpha && (!activeChip || !SPECIAL.has(activeChip))){
+    const groups = {};
+    items.forEach(it=>{ const g=letterGroup(it.title); (groups[g]=groups[g]||[]).push(it); });
+    let html='', total=0;
+    for (const g of ALPHA_ORDER){
+      if (!groups[g]) continue;
+      groups[g].sort((a,b)=>a.bookOrd-b.bookOrd || a.number-b.number);
+      total += groups[g].length;
+      html += `<div class="hdr" id="hdr_${g}"><span>(${g})</span><span>${groups[g].length} ပုဒ်</span></div>`;
+      html += groups[g].map(cardHtml).join('');
+    }
+    document.getElementById('countLabel').textContent = `စုစုပေါင်း ${total} ပုဒ်`;
+    cont.innerHTML = html;
+  } else {
+    items = items.filter(it=>{
+      if (!activeChip) return true;
+      if (SPECIAL.has(activeChip)) return it.section.includes(activeChip)||it.title.includes(activeChip);
+      return letterGroup(it.title)===activeChip;
+    }).sort((a,b)=>a.bookOrd-b.bookOrd || a.number-b.number);
+    document.getElementById('countLabel').textContent = `စုစုပေါင်း ${items.length} ပုဒ်`;
+    cont.innerHTML = items.map(cardHtml).join('');
+  }
+  cont.querySelectorAll('.card').forEach(el=>el.onclick=()=>{
+    const it = allItems.find(x=>x.id===el.dataset.id);
+    if (it) openReader(it.bookId, it.pdfPage, `(${it.number}) ${it.title}`);
+  });
+}
+
+function cardHtml(it){
+  const meta = `${it.bookTitle} • စာမျက်နှာ ${it.bookPage}` + (it.section ? ` • ${it.section}` : '');
+  return `<div class="card" data-id="${it.id}"><div class="badge">${it.number}</div><div style="min-width:0;flex:1;"><div class="card-title">${it.title}</div><div class="card-meta">${meta}</div></div></div>`;
+}
+
+async function openReader(bookId, pageNum, title){
+  const book = books.find(b=>b.id===bookId);
+  if (!book) return;
+  currentBook = book; currentPage = pageNum;
+  document.getElementById('readerTitle').textContent = title;
+  document.getElementById('readerPane').classList.add('active');
+  if (window.innerWidth < 768) document.getElementById('tocPane').style.display='none';
+  if (!pdfDocs[bookId]){
+    document.getElementById('readerSub').textContent = 'PDF ဖွင့်နေသည်...';
+    pdfDocs[bookId] = await pdfjsLib.getDocument('./' + book.assetFile).promise;
+  }
+  totalPages = pdfDocs[bookId].numPages;
+  renderPdfPage(currentPage);
+}
+
+async function renderPdfPage(num){
+  if (!currentBook || !pdfDocs[currentBook.id]) return;
+  currentPage = Math.max(1, Math.min(num, totalPages));
+  document.getElementById('pageLabel').textContent = `${currentPage} / ${totalPages}`;
+  document.getElementById('readerSub').textContent = `${currentBook.title} • PDF ${currentPage} / ${totalPages}`;
+  const page = await pdfDocs[currentBook.id].getPage(currentPage);
+  const dpr = Math.min(window.devicePixelRatio || 2, 3);
+  const vp = page.getViewport({ scale: 1.5 * dpr });
+  const canvas = document.getElementById('pdfCanvas');
+  canvas.width = vp.width; canvas.height = vp.height;
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+}
+
+document.getElementById('searchInput').oninput = ()=>{ activeChip=null; renderChips(); renderList(); };
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); currentTab=t.dataset.tab; renderList();
+});
+document.getElementById('backBtn').onclick = ()=>{
+  document.getElementById('readerPane').classList.remove('active');
+  document.getElementById('tocPane').style.display='flex';
+};
+document.getElementById('prevBtn').onclick = ()=>renderPdfPage(currentPage-1);
+document.getElementById('nextBtn').onclick = ()=>renderPdfPage(currentPage+1);
+document.getElementById('themeBtn').onclick = ()=>{
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+};
+document.getElementById('paperBtn').onclick = ()=>{
+  paperMode = (paperMode+1)%2;
+  const w = document.getElementById('canvasWrap');
+  w.className = 'canvas-wrap ' + (paperMode===1?'night':'');
+};
+document.getElementById('wakeBtn').onclick = async ()=>{
+  if (!('wakeLock' in navigator)) return alert('ဤ Browser တွင် Screen Keep-Awake မပံ့ပိုးပါ');
+  if (wakeLock){ await wakeLock.release(); wakeLock=null; document.getElementById('wakeBtn').style.opacity='0.5'; }
+  else { wakeLock = await navigator.wakeLock.request('screen'); document.getElementById('wakeBtn').style.opacity='1'; }
+};
+
+fetch('./toc.json').then(r=>r.json()).then(data=>{
+  books = data.books;
+  allItems = books.flatMap((b, idx)=>b.items.map(it=>({
+    ...it, bookId:b.id, bookTitle:b.title, bookOrd:idx,
+    nTitle:normalize(it.title), nSec:normalize(it.section||''), skel:skeleton(it.title)
+  })));
+  renderChips(); renderList();
+});
+</script>
+</body>
+</html>

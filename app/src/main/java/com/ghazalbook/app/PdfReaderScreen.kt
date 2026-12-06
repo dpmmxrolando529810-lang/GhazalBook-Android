@@ -1,11 +1,15 @@
 package com.ghazalbook.app
 
+import android.app.Activity
 import android.graphics.Bitmap
+import android.view.WindowManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -15,6 +19,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.LightbulbOutline
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,12 +34,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,26 +51,46 @@ fun PdfReaderScreen(
     initialTitle: String,
     pdfRepository: PdfRepository,
     bookmarks: Set<String>,
+    keepAwake: Boolean,
+    showBackButton: Boolean = true,
     onToggleBookmark: (String) -> Unit,
-    onPageChanged: (Int) -> Unit,
+    onToggleKeepAwake: () -> Unit,
     onBack: () -> Unit
 ) {
-    var currentPage by remember { mutableIntStateOf(initialPdfPage.coerceIn(1, book.totalPages)) }
-    var actualPageCount by remember { mutableIntStateOf(book.totalPages) }
-    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var isLoading by remember { mutableStateOf(true) }
-    var pdfMissing by remember { mutableStateOf(false) }
-    var nightPaperInvert by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    var actualPageCount by remember(book.assetFile) { mutableIntStateOf(book.totalPages) }
+    var pdfMissing by remember(book.assetFile) { mutableStateOf(false) }
     var showJumpDialog by remember { mutableStateOf(false) }
+    var nightInvert by remember { mutableStateOf(false) }
+    var activeZoomScale by remember { mutableFloatStateOf(1f) }
 
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    val pagerState = rememberPagerState(
+        initialPage = (initialPdfPage - 1).coerceIn(0, (actualPageCount - 1).coerceAtLeast(0)),
+        pageCount = { actualPageCount.coerceAtLeast(1) }
+    )
 
-    // Find current Ghazal item on this page for header + bookmark
-    val activeItem = remember(currentPage, book) {
-        book.items.lastOrNull { it.pdfPage <= currentPage }
+    // Jump when user selects a different Ghazal (especially in Tablet/Fold split view!)
+    LaunchedEffect(book.id, initialPdfPage) {
+        val target = (initialPdfPage - 1).coerceIn(0, (actualPageCount - 1).coerceAtLeast(0))
+        if (pagerState.currentPage != target) {
+            pagerState.scrollToPage(target)
+        }
     }
-    val headerTitle = activeItem?.let { "(${it.number}) ${it.title}" } ?: initialTitle
+
+    // Keep Screen Awake while reading
+    DisposableEffect(keepAwake) {
+        val window = (context as? Activity)?.window
+        if (keepAwake) {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
 
     LaunchedEffect(book.assetFile) {
         val count = pdfRepository.getPageCount(book.assetFile)
@@ -71,26 +99,29 @@ fun PdfReaderScreen(
             pdfMissing = false
         } else {
             pdfMissing = true
-            isLoading = false
         }
     }
 
+    val currentPage = pagerState.currentPage + 1
+    val activeItem = remember(currentPage, book) {
+        book.items.lastOrNull { it.pdfPage <= currentPage }
+    }
+    val headerTitle = activeItem?.let { "(${it.number}) ${it.title}" } ?: initialTitle
+
+    // Notify last-read & prefetch adjacent pages (±1) for 0ms 120Hz page turns
     LaunchedEffect(book.assetFile, currentPage, pdfMissing) {
         if (!pdfMissing) {
-            isLoading = true
-            scale = 1f
-            offset = Offset.Zero
-            onPageChanged(currentPage)
-            bitmap = pdfRepository.renderPage(book.assetFile, currentPage)
-            isLoading = false
-            // Preload next page in background
+            activeZoomScale = 1f
             if (currentPage < actualPageCount) {
-                pdfRepository.renderPage(book.assetFile, currentPage + 1)
+                launch { pdfRepository.renderPage(book.assetFile, currentPage + 1) }
+            }
+            if (currentPage > 1) {
+                launch { pdfRepository.renderPage(book.assetFile, currentPage - 1) }
             }
         }
     }
 
-    val invertFilter = remember {
+    val nightFilter = remember {
         ColorFilter.colorMatrix(
             ColorMatrix(
                 floatArrayOf(
@@ -103,12 +134,17 @@ fun PdfReaderScreen(
         )
     }
 
+    val activeFilter = if (nightInvert) nightFilter else null
+    val canvasBg = if (nightInvert) Color(0xFF121212) else Color(0xFFECEFF1)
+
     Scaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    if (showBackButton) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
                     }
                 },
                 title = {
@@ -121,7 +157,7 @@ fun PdfReaderScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${book.title} • PDF စာမျက်နှာ $currentPage / $actualPageCount",
+                            text = "${book.title} • PDF $currentPage / $actualPageCount",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -140,17 +176,19 @@ fun PdfReaderScreen(
                             )
                         }
                     }
-                    IconButton(onClick = { nightPaperInvert = !nightPaperInvert }) {
+                    IconButton(onClick = onToggleKeepAwake) {
+                        Icon(
+                            imageVector = if (keepAwake) Icons.Filled.Lightbulb else Icons.Filled.LightbulbOutline,
+                            contentDescription = "Keep Screen On",
+                            tint = if (keepAwake) Color(0xFFF59E0B) else LocalContentColor.current
+                        )
+                    }
+                    IconButton(onClick = { nightInvert = !nightInvert }) {
                         Icon(
                             Icons.Filled.Contrast,
                             contentDescription = "Night Paper",
-                            tint = if (nightPaperInvert) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                            tint = if (nightInvert) MaterialTheme.colorScheme.primary else LocalContentColor.current
                         )
-                    }
-                    if (scale > 1.05f) {
-                        IconButton(onClick = { scale = 1f; offset = Offset.Zero }) {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Reset Zoom")
-                        }
                     }
                 }
             )
@@ -166,8 +204,12 @@ fun PdfReaderScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     FilledTonalButton(
-                        onClick = { if (currentPage > 1) currentPage-- },
-                        enabled = currentPage > 1
+                        onClick = {
+                            if (pagerState.currentPage > 0) {
+                                coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
+                            }
+                        },
+                        enabled = pagerState.currentPage > 0
                     ) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Prev")
                         Spacer(Modifier.width(4.dp))
@@ -183,8 +225,12 @@ fun PdfReaderScreen(
                     }
 
                     FilledTonalButton(
-                        onClick = { if (currentPage < actualPageCount) currentPage++ },
-                        enabled = currentPage < actualPageCount
+                        onClick = {
+                            if (pagerState.currentPage < actualPageCount - 1) {
+                                coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                            }
+                        },
+                        enabled = pagerState.currentPage < actualPageCount - 1
                     ) {
                         Text("နောက်")
                         Spacer(Modifier.width(4.dp))
@@ -198,79 +244,116 @@ fun PdfReaderScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(if (nightPaperInvert) Color(0xFF121212) else Color(0xFFECEFF1)),
+                .background(canvasBg),
             contentAlignment = Alignment.Center
         ) {
-            when {
-                pdfMissing -> {
-                    Card(
-                        modifier = Modifier.padding(24.dp),
-                        shape = RoundedCornerShape(16.dp)
+            if (pdfMissing) {
+                Card(
+                    modifier = Modifier.padding(24.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Column(
-                            modifier = Modifier.padding(20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "PDF ဖိုင် မတွေ့သေးပါ",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
-                            )
-                            Spacer(Modifier.height(10.dp))
-                            Text(
-                                text = "GitHub Repo ထဲက app/src/main/assets/${book.assetFile} နေရာမှာ PDF ဖိုင်ထည့်ပြီး APK ပြန် Build ပေးပါ။",
-                                textAlign = TextAlign.Center,
-                                fontSize = 14.sp
-                            )
-                        }
+                        Text("PDF ဖိုင် မတွေ့သေးပါ", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = "app/src/main/assets/${book.assetFile} နေရာမှာ PDF ဖိုင်ထည့်ပြီး APK ပြန် Build ပေးပါ။",
+                            textAlign = TextAlign.Center,
+                            fontSize = 14.sp
+                        )
                     }
                 }
-                isLoading -> {
-                    CircularProgressIndicator()
-                }
-                bitmap != null -> {
-                    Image(
-                        bitmap = bitmap!!.asImageBitmap(),
-                        contentDescription = "PDF Page $currentPage",
-                        contentScale = ContentScale.Fit,
-                        colorFilter = if (nightPaperInvert) invertFilter else null,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .pointerInput(currentPage) {
-                                detectTapGestures(
-                                    onDoubleTap = {
-                                        if (scale > 1.2f) {
-                                            scale = 1f
-                                            offset = Offset.Zero
-                                        } else {
-                                            scale = 2.2f
+            } else {
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = 1,
+                    userScrollEnabled = activeZoomScale <= 1.05f,
+                    modifier = Modifier.fillMaxSize()
+                ) { pageIndex ->
+                    val pageNum = pageIndex + 1
+                    var pageBmp by remember(book.assetFile, pageNum) {
+                        mutableStateOf(pdfRepository.getCachedBitmap(book.assetFile, pageNum))
+                    }
+                    var scale by remember(pageNum) { mutableFloatStateOf(1f) }
+                    var offset by remember(pageNum) { mutableStateOf(Offset.Zero) }
+
+                    LaunchedEffect(book.assetFile, pageNum) {
+                        if (pageBmp == null) {
+                            pageBmp = pdfRepository.renderPage(book.assetFile, pageNum)
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (pageBmp == null) {
+                            CircularProgressIndicator()
+                        } else {
+                            Image(
+                                bitmap = pageBmp!!.asImageBitmap(),
+                                contentDescription = "PDF Page $pageNum",
+                                contentScale = ContentScale.Fit,
+                                colorFilter = activeFilter,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .pointerInput(pageNum) {
+                                        detectTapGestures(
+                                            onDoubleTap = {
+                                                if (scale > 1.2f) {
+                                                    scale = 1f
+                                                    offset = Offset.Zero
+                                                    activeZoomScale = 1f
+                                                } else {
+                                                    scale = 2.2f
+                                                    activeZoomScale = 2.2f
+                                                }
+                                            }
+                                        )
+                                    }
+                                    .pointerInput(pageNum) {
+                                        detectTransformGestures { _, pan, zoom, _ ->
+                                            val newScale = (scale * zoom).coerceIn(1f, 4f)
+                                            scale = newScale
+                                            activeZoomScale = newScale
+                                            if (newScale > 1.05f) {
+                                                val maxX = size.width * (newScale - 1f) / 2f
+                                                val maxY = size.height * (newScale - 1f) / 2f
+                                                offset = Offset(
+                                                    x = (offset.x + pan.x).coerceIn(-maxX, maxX),
+                                                    y = (offset.y + pan.y).coerceIn(-maxY, maxY)
+                                                )
+                                            } else {
+                                                offset = Offset.Zero
+                                            }
                                         }
                                     }
-                                )
-                            }
-                            .pointerInput(currentPage) {
-                                detectTransformGestures { _, pan, zoom, _ ->
-                                    val newScale = (scale * zoom).coerceIn(1f, 4f)
-                                    scale = newScale
-                                    if (newScale > 1f) {
-                                        val maxX = size.width * (newScale - 1f) / 2f
-                                        val maxY = size.height * (newScale - 1f) / 2f
-                                        offset = Offset(
-                                            x = (offset.x + pan.x).coerceIn(-maxX, maxX),
-                                            y = (offset.y + pan.y).coerceIn(-maxY, maxY)
-                                        )
-                                    } else {
-                                        offset = Offset.Zero
-                                    }
-                                }
-                            }
-                            .graphicsLayer(
-                                scaleX = scale,
-                                scaleY = scale,
-                                translationX = offset.x,
-                                translationY = offset.y
+                                    .graphicsLayer(
+                                        scaleX = scale,
+                                        scaleY = scale,
+                                        translationX = offset.x,
+                                        translationY = offset.y
+                                    )
                             )
-                    )
+                        }
+
+                        if (scale > 1.05f) {
+                            SmallFloatingActionButton(
+                                onClick = {
+                                    scale = 1f
+                                    offset = Offset.Zero
+                                    activeZoomScale = 1f
+                                },
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(16.dp)
+                            ) {
+                                Icon(Icons.Filled.Refresh, contentDescription = "Reset Zoom")
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -294,7 +377,8 @@ fun PdfReaderScreen(
                 TextButton(
                     onClick = {
                         pageInput.toIntOrNull()?.let { p ->
-                            currentPage = p.coerceIn(1, actualPageCount)
+                            val target = (p - 1).coerceIn(0, actualPageCount - 1)
+                            coroutineScope.launch { pagerState.scrollToPage(target) }
                         }
                         showJumpDialog = false
                     }

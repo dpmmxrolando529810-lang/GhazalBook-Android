@@ -17,16 +17,15 @@ class BookmarkStore(context: Context) {
         return current
     }
 
-    fun saveLastPage(bookId: String, pdfPage: Int) {
-        prefs.edit().putInt("last_page_$bookId", pdfPage).apply()
-    }
-
-    fun getLastPage(bookId: String): Int =
-        prefs.getInt("last_page_$bookId", 1)
-
     fun isDarkMode(): Boolean = prefs.getBoolean("dark_mode", false)
 
     fun setDarkMode(enabled: Boolean) {
         prefs.edit().putBoolean("dark_mode", enabled).apply()
+    }
+
+    fun isKeepAwake(): Boolean = prefs.getBoolean("keep_awake", true)
+
+    fun setKeepAwake(enabled: Boolean) {
+        prefs.edit().putBoolean("keep_awake", enabled).apply()
     }
 }

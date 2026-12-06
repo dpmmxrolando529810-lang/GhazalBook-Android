@@ -1,5 +1,6 @@
 package com.ghazalbook.app
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -36,10 +37,14 @@ private sealed interface ListRow {
 }
 
 class MainActivity : ComponentActivity() {
+    private lateinit var repo: PdfRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val repo = PdfRepository(applicationContext)
+        requestMaxRefreshRate()
+
+        repo = PdfRepository(applicationContext)
         val store = BookmarkStore(applicationContext)
 
         setContent {
@@ -73,6 +78,43 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    /**
+     * Unlocks 90Hz / 120Hz / 144Hz / 165Hz maximum display refresh rate on Android 6.0+ devices.
+     */
+    @Suppress("DEPRECATION")
+    private fun requestMaxRefreshRate() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                val activeDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    display
+                } else {
+                    windowManager.defaultDisplay
+                } ?: return
+                val currentMode = activeDisplay.mode
+                val bestMode = activeDisplay.supportedModes
+                    .filter {
+                        it.physicalWidth == currentMode.physicalWidth &&
+                            it.physicalHeight == currentMode.physicalHeight
+                    }
+                    .maxByOrNull { it.refreshRate }
+                if (bestMode != null) {
+                    val params = window.attributes
+                    params.preferredDisplayModeId = bestMode.modeId
+                    params.preferredRefreshRate = bestMode.refreshRate
+                    window.attributes = params
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (::repo.isInitialized) {
+            repo.close()
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,17 +126,17 @@ fun GhazalBookApp(
     onToggleDark: () -> Unit
 ) {
     var books by remember { mutableStateOf<List<BookInfo>>(emptyList()) }
-    var selectedTab by remember { mutableIntStateOf(0) } // 0=All, 1=Barawin, 2=Gyarwin
+    var selectedTab by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
-    var isAlphaMode by remember { mutableStateOf(false) } // false = ၁→၂၄၀, true = က→အ
+    var isAlphaMode by remember { mutableStateOf(false) }
     var selectedChip by remember { mutableStateOf<String?>(null) }
     var showBookmarksOnly by remember { mutableStateOf(false) }
     var bookmarks by remember { mutableStateOf(store.getBookmarks()) }
+    var keepAwake by remember { mutableStateOf(store.isKeepAwake()) }
 
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
 
-    // Reader state
     var openBook by remember { mutableStateOf<BookInfo?>(null) }
     var openPage by remember { mutableIntStateOf(1) }
     var openTitle by remember { mutableStateOf("") }
@@ -103,21 +145,148 @@ fun GhazalBookApp(
         books = repo.loadBooks()
     }
 
-    if (openBook != null) {
-        BackHandler { openBook = null }
-        PdfReaderScreen(
-            book = openBook!!,
-            initialPdfPage = openPage,
-            initialTitle = openTitle,
-            pdfRepository = repo,
-            bookmarks = bookmarks,
-            onToggleBookmark = { id -> bookmarks = store.toggleBookmark(id) },
-            onPageChanged = { p -> store.saveLastPage(openBook!!.id, p) },
-            onBack = { openBook = null }
-        )
-        return
-    }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isExpandedScreen = maxWidth >= 680.dp // Tablet / Fold unfolded
 
+        // On Tablet/Fold, auto-open first book on right pane if none selected yet
+        LaunchedEffect(isExpandedScreen, books) {
+            if (isExpandedScreen && openBook == null && books.isNotEmpty()) {
+                val target = books.first()
+                openBook = target
+                openPage = 1
+                openTitle = target.title
+            }
+        }
+
+        if (!isExpandedScreen && openBook != null) {
+            BackHandler { openBook = null }
+            PdfReaderScreen(
+                book = openBook!!,
+                initialPdfPage = openPage,
+                initialTitle = openTitle,
+                pdfRepository = repo,
+                bookmarks = bookmarks,
+                keepAwake = keepAwake,
+                showBackButton = true,
+                onToggleBookmark = { id -> bookmarks = store.toggleBookmark(id) },
+                onToggleKeepAwake = {
+                    keepAwake = !keepAwake
+                    store.setKeepAwake(keepAwake)
+                },
+                onBack = { openBook = null }
+            )
+            return@BoxWithConstraints
+        }
+
+        val tocPane: @Composable (Modifier) -> Unit = { paneModifier ->
+            TocBrowserPane(
+                modifier = paneModifier,
+                books = books,
+                selectedTab = selectedTab,
+                query = query,
+                isAlphaMode = isAlphaMode,
+                selectedChip = selectedChip,
+                showBookmarksOnly = showBookmarksOnly,
+                bookmarks = bookmarks,
+                isDark = isDark,
+                listState = listState,
+                onSelectTab = { tab ->
+                    selectedTab = tab
+                    coroutineScope.launch { listState.scrollToItem(0) }
+                },
+                onQueryChange = { newText ->
+                    query = newText
+                    if (newText.isNotEmpty() && selectedChip != null) selectedChip = null
+                },
+                onSelectNumericMode = {
+                    isAlphaMode = false
+                    selectedChip = null
+                    query = ""
+                    coroutineScope.launch { listState.scrollToItem(0) }
+                },
+                onSelectAlphaMode = {
+                    isAlphaMode = true
+                    selectedChip = null
+                    query = ""
+                    coroutineScope.launch { listState.scrollToItem(0) }
+                },
+                onChipClick = { chip, headerIdx ->
+                    query = ""
+                    val isSpecial = chip in BurmeseSearchNormalizer.specialSections
+                    if (isAlphaMode && !isSpecial) {
+                        selectedChip = null
+                        if (headerIdx != null) {
+                            coroutineScope.launch { listState.animateScrollToItem(headerIdx) }
+                        }
+                    } else {
+                        selectedChip = if (selectedChip == chip) null else chip
+                        coroutineScope.launch { listState.scrollToItem(0) }
+                    }
+                },
+                onToggleBookmarksOnly = { showBookmarksOnly = !showBookmarksOnly },
+                onToggleDark = onToggleDark,
+                onToggleBookmark = { id -> bookmarks = store.toggleBookmark(id) },
+                onOpenTarget = { book, page, title ->
+                    openBook = book
+                    openPage = page
+                    openTitle = title
+                }
+            )
+        }
+
+        if (isExpandedScreen) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                tocPane(Modifier.width(360.dp).fillMaxHeight())
+                VerticalDivider()
+                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    if (openBook != null) {
+                        PdfReaderScreen(
+                            book = openBook!!,
+                            initialPdfPage = openPage,
+                            initialTitle = openTitle,
+                            pdfRepository = repo,
+                            bookmarks = bookmarks,
+                            keepAwake = keepAwake,
+                                        showBackButton = false,
+                            onToggleBookmark = { id -> bookmarks = store.toggleBookmark(id) },
+                            onToggleKeepAwake = {
+                                keepAwake = !keepAwake
+                                store.setKeepAwake(keepAwake)
+                            },
+                            onBack = {}
+                        )
+                    }
+                }
+            }
+        } else {
+            tocPane(Modifier.fillMaxSize())
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TocBrowserPane(
+    modifier: Modifier,
+    books: List<BookInfo>,
+    selectedTab: Int,
+    query: String,
+    isAlphaMode: Boolean,
+    selectedChip: String?,
+    showBookmarksOnly: Boolean,
+    bookmarks: Set<String>,
+    isDark: Boolean,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    onSelectTab: (Int) -> Unit,
+    onQueryChange: (String) -> Unit,
+    onSelectNumericMode: () -> Unit,
+    onSelectAlphaMode: () -> Unit,
+    onChipClick: (String, Int?) -> Unit,
+    onToggleBookmarksOnly: () -> Unit,
+    onToggleDark: () -> Unit,
+    onToggleBookmark: (String) -> Unit,
+    onOpenTarget: (BookInfo, Int, String) -> Unit
+) {
     val allItems = remember(books, selectedTab) {
         when (selectedTab) {
             1 -> books.firstOrNull { it.id == "barawin" }?.items ?: emptyList()
@@ -136,7 +305,6 @@ fun GhazalBookApp(
 
     val isSearching = query.isNotBlank()
 
-    // Build displayed rows + header index map for instant Jump in က→အ mode
     val (displayRows, headerIndexMap, totalCount) = remember(
         allItems, query, isAlphaMode, selectedChip, showBookmarksOnly, bookmarks
     ) {
@@ -144,8 +312,8 @@ fun GhazalBookApp(
             if (showBookmarksOnly && !bookmarks.contains(item.id)) return@filter false
             true
         }
-
         val activeChip = selectedChip
+
         if (query.isNotBlank()) {
             val matched = base
                 .map { it to BurmeseSearchNormalizer.scoreMatch(it, query) }
@@ -158,7 +326,6 @@ fun GhazalBookApp(
                 .map { ListRow.Entry(it.first) }
             Triple(matched, emptyMap<String, Int>(), matched.size)
         } else if (isAlphaMode && (activeChip == null || activeChip !in BurmeseSearchNormalizer.specialSections)) {
-            // Book TOC Alphabetical Grouped Mode (က -> အ) with Jump headers
             val sorted = base.sortedWith(
                 compareBy<TocItem> { BurmeseSearchNormalizer.alphabetIndex(it.title) }
                     .thenBy { if (it.bookId == "barawin") 0 else 1 }
@@ -175,7 +342,6 @@ fun GhazalBookApp(
             }
             Triple(rows, headerMap, sorted.size)
         } else {
-            // Numerical Mode (၁→၂၄၀) or Special Section Filter
             val filtered = base.filter { item ->
                 when {
                     activeChip == null -> true
@@ -192,6 +358,7 @@ fun GhazalBookApp(
     }
 
     Scaffold(
+        modifier = modifier,
         topBar = {
             TopAppBar(
                 title = {
@@ -205,7 +372,7 @@ fun GhazalBookApp(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showBookmarksOnly = !showBookmarksOnly }) {
+                    IconButton(onClick = onToggleBookmarksOnly) {
                         Icon(
                             imageVector = if (showBookmarksOnly) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                             contentDescription = "Bookmarks",
@@ -227,15 +394,9 @@ fun GhazalBookApp(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Instant Smart Myanmar Search Bar
             OutlinedTextField(
                 value = query,
-                onValueChange = { newText ->
-                    query = newText
-                    if (newText.isNotEmpty() && selectedChip != null) {
-                        selectedChip = null
-                    }
-                },
+                onValueChange = onQueryChange,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 6.dp),
@@ -243,7 +404,7 @@ fun GhazalBookApp(
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
+                        IconButton(onClick = { onQueryChange("") }) {
                             Icon(Icons.Filled.Clear, contentDescription = "Clear")
                         }
                     }
@@ -252,35 +413,12 @@ fun GhazalBookApp(
                 shape = RoundedCornerShape(14.dp)
             )
 
-            // Book Tabs
             TabRow(selectedTabIndex = selectedTab) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = {
-                        selectedTab = 0
-                        coroutineScope.launch { listState.scrollToItem(0) }
-                    },
-                    text = { Text("အားလုံး", maxLines = 1) }
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = {
-                        selectedTab = 1
-                        coroutineScope.launch { listState.scrollToItem(0) }
-                    },
-                    text = { Text("ဗာရဝင်", maxLines = 1) }
-                )
-                Tab(
-                    selected = selectedTab == 2,
-                    onClick = {
-                        selectedTab = 2
-                        coroutineScope.launch { listState.scrollToItem(0) }
-                    },
-                    text = { Text("ဂျာရဝင်", maxLines = 1) }
-                )
+                Tab(selected = selectedTab == 0, onClick = { onSelectTab(0) }, text = { Text("အားလုံး", maxLines = 1) })
+                Tab(selected = selectedTab == 1, onClick = { onSelectTab(1) }, text = { Text("ဗာရဝင်", maxLines = 1) })
+                Tab(selected = selectedTab == 2, onClick = { onSelectTab(2) }, text = { Text("ဂျာရဝင်", maxLines = 1) })
             }
 
-            // Single Clean Row: [၁→၂၄၀] [က→အ] + Alphabet & Section Chips
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -288,53 +426,26 @@ fun GhazalBookApp(
                 item {
                     FilterChip(
                         selected = !isAlphaMode && selectedChip == null && !isSearching,
-                        onClick = {
-                            isAlphaMode = false
-                            selectedChip = null
-                            query = ""
-                            coroutineScope.launch { listState.scrollToItem(0) }
-                        },
+                        onClick = onSelectNumericMode,
                         label = { Text("၁→၂၄၀", fontWeight = FontWeight.SemiBold, fontSize = 13.sp) }
                     )
                 }
                 item {
                     FilterChip(
                         selected = isAlphaMode && selectedChip == null && !isSearching,
-                        onClick = {
-                            isAlphaMode = true
-                            selectedChip = null
-                            query = ""
-                            coroutineScope.launch { listState.scrollToItem(0) }
-                        },
+                        onClick = onSelectAlphaMode,
                         label = { Text("က→အ", fontWeight = FontWeight.SemiBold, fontSize = 13.sp) }
                     )
                 }
                 items(letterChips) { chip ->
-                    val isSpecial = chip in BurmeseSearchNormalizer.specialSections
-                    val isSelected = selectedChip == chip
                     FilterChip(
-                        selected = isSelected,
-                        onClick = {
-                            query = ""
-                            if (isAlphaMode && !isSpecial) {
-                                // Jump straight to the letter header in က→အ mode
-                                selectedChip = null
-                                val targetIdx = headerIndexMap[chip]
-                                if (targetIdx != null) {
-                                    coroutineScope.launch { listState.animateScrollToItem(targetIdx) }
-                                }
-                            } else {
-                                // Filter strictly by starting letter or special section
-                                selectedChip = if (isSelected) null else chip
-                                coroutineScope.launch { listState.scrollToItem(0) }
-                            }
-                        },
+                        selected = selectedChip == chip,
+                        onClick = { onChipClick(chip, headerIndexMap[chip]) },
                         label = { Text(chip, fontSize = 13.sp) }
                     )
                 }
             }
 
-            // Results List
             if (displayRows.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
@@ -396,9 +507,7 @@ fun GhazalBookApp(
                                         .clickable {
                                             val targetBook = books.firstOrNull { it.id == item.bookId }
                                             if (targetBook != null) {
-                                                openBook = targetBook
-                                                openPage = item.pdfPage
-                                                openTitle = "(${item.number}) ${item.title}"
+                                                onOpenTarget(targetBook, item.pdfPage, "(${item.number}) ${item.title}")
                                             }
                                         },
                                     shape = RoundedCornerShape(12.dp)
@@ -423,9 +532,7 @@ fun GhazalBookApp(
                                                 )
                                             }
                                         }
-
                                         Spacer(Modifier.width(12.dp))
-
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = item.title,
@@ -452,8 +559,7 @@ fun GhazalBookApp(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         }
-
-                                        IconButton(onClick = { bookmarks = store.toggleBookmark(item.id) }) {
+                                        IconButton(onClick = { onToggleBookmark(item.id) }) {
                                             Icon(
                                                 imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                                                 contentDescription = "Bookmark",
