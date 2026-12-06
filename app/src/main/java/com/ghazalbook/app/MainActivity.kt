@@ -324,11 +324,11 @@ private fun TocBrowserPane(
     val isSearching = query.isNotBlank()
 
     val bookmarkFilterKey = if (showBookmarksOnly) bookmarks else null
-    val computedState by produceState(
-        initialValue = Triple(emptyList<ListRow>(), emptyMap<String, Int>(), allItems.size),
-        keys = arrayOf(allItems, query, isAlphaMode, selectedChip, showBookmarksOnly, bookmarkFilterKey)
-    ) {
-        value = withContext(Dispatchers.Default) {
+    var computedState by remember {
+        mutableStateOf(Triple(emptyList<ListRow>(), emptyMap<String, Int>(), allItems.size))
+    }
+    LaunchedEffect(allItems, query, isAlphaMode, selectedChip, showBookmarksOnly, bookmarkFilterKey) {
+        computedState = withContext(Dispatchers.Default) {
             val base = if (showBookmarksOnly) {
                 allItems.filter { bookmarks.contains(it.id) }
             } else {

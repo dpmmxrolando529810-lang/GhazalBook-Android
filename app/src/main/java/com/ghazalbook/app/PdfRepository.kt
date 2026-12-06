@@ -101,7 +101,7 @@ class PdfRepository(private val context: Context) {
     /**
      * Pre-warms BOTH books in parallel on IO threads so switching books & opening any page is instant.
      */
-    suspend fun warmUpBooks(books: List<BookInfo>) = withContext(Dispatchers.IO) {
+    suspend fun warmUpBooks(books: List<BookInfo>): Unit = withContext(Dispatchers.IO) {
         coroutineScope {
             books.map { book ->
                 async {
@@ -109,6 +109,7 @@ class PdfRepository(private val context: Context) {
                 }
             }.awaitAll()
         }
+        Unit
     }
 
     private fun getCachedPdfFile(assetFile: String): File? {
