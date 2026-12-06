@@ -20,7 +20,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.LightbulbOutline
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -178,7 +178,7 @@ fun PdfReaderScreen(
                     }
                     IconButton(onClick = onToggleKeepAwake) {
                         Icon(
-                            imageVector = if (keepAwake) Icons.Filled.Lightbulb else Icons.Filled.LightbulbOutline,
+                            imageVector = if (keepAwake) Icons.Filled.Lightbulb else Icons.Outlined.Lightbulb,
                             contentDescription = "Keep Screen On",
                             tint = if (keepAwake) Color(0xFFF59E0B) else LocalContentColor.current
                         )
