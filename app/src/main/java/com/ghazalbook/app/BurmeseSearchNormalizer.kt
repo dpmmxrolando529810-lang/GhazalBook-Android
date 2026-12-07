@@ -43,9 +43,14 @@ object BurmeseSearchNormalizer {
     fun isLikelyZawgyi(input: String): Boolean {
         for (i in input.indices) {
             val c = input[i].code
-            if (c == 0x1033 || c == 0x1034 || c == 0x103D || c in 0x1060..0x1097) return true
-            if (c == 0x1031 && i + 1 < input.length && input[i + 1].code in 0x1000..0x102A) return true
-            if (c == 0x103B && i + 1 < input.length && input[i + 1].code in 0x1000..0x1021) return true
+            // Strictly Zawgyi-only codepoints in Burmese (NEVER 0x103D medial wa!)
+            if (c == 0x1033 || c == 0x1034 || c in 0x1060..0x1097) return true
+            val prev = if (i > 0) input[i - 1].code else 0
+            val prevIsConsOrMedial = (prev in 0x1000..0x102A) || (prev in 0x103B..0x103E)
+            // Visual pre-consonant ေ (U+1031) only when NOT after a consonant/medial
+            if (c == 0x1031 && !prevIsConsOrMedial && i + 1 < input.length && input[i + 1].code in 0x1000..0x102A) return true
+            // Visual pre-consonant medial ra ြ (Zawgyi U+103B) only when NOT after a consonant
+            if (c == 0x103B && prev !in 0x1000..0x1021 && i + 1 < input.length && input[i + 1].code in 0x1000..0x1021) return true
         }
         return false
     }
@@ -190,12 +195,16 @@ object BurmeseSearchNormalizer {
             if (tokens.size > 1 && tokens.all { item.normalizedBody.contains(it) }) return 36
         }
 
-        // 4. Consonant-skeleton fuzzy fallback (typo/vowel tolerant)
+        // 4. Consonant-skeleton fuzzy fallback (typo/vowel & OCR tolerant)
         val qSkel = consonantSkeleton(trimmed)
         if (qSkel.length >= 2) {
             val titleSkel = consonantSkeleton(item.title)
             if (titleSkel.startsWith(qSkel)) return 34
             if (titleSkel.contains(qSkel)) return 30
+            if (qSkel.length >= 3 && item.body.isNotEmpty()) {
+                val bodySkel = consonantSkeleton(item.body)
+                if (bodySkel.contains(qSkel)) return 26
+            }
         }
 
         return 0

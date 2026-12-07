@@ -64,9 +64,11 @@ function isPureNum(s){ return /^[0-9၀-၉\s()\-.,]+$/.test(s) && /[0-9၀-၉]
 function isLikelyZawgyi(s){
   for (var i = 0; i < s.length; i++){
     var c = s.charCodeAt(i);
-    if (c === 0x1033 || c === 0x1034 || c === 0x103D || (c >= 0x1060 && c <= 0x1097)) return true;
-    if (c === 0x1031 && i + 1 < s.length && s.charCodeAt(i + 1) >= 0x1000 && s.charCodeAt(i + 1) <= 0x102A) return true;
-    if (c === 0x103B && i + 1 < s.length && s.charCodeAt(i + 1) >= 0x1000 && s.charCodeAt(i + 1) <= 0x1021) return true;
+    if (c === 0x1033 || c === 0x1034 || (c >= 0x1060 && c <= 0x1097)) return true;
+    var prev = i > 0 ? s.charCodeAt(i - 1) : 0;
+    var prevCM = (prev >= 0x1000 && prev <= 0x102A) || (prev >= 0x103B && prev <= 0x103E);
+    if (c === 0x1031 && !prevCM && i + 1 < s.length && s.charCodeAt(i + 1) >= 0x1000 && s.charCodeAt(i + 1) <= 0x102A) return true;
+    if (c === 0x103B && !(prev >= 0x1000 && prev <= 0x1021) && i + 1 < s.length && s.charCodeAt(i + 1) >= 0x1000 && s.charCodeAt(i + 1) <= 0x1021) return true;
   }
   return false;
 }
@@ -145,6 +147,7 @@ function scoreMatch(item, raw){
   }
   const qs = skeleton(raw);
   if (qs.length>=2 && item.skel.includes(qs)) return 30;
+  if (qs.length>=3 && item.bodySkel && item.bodySkel.includes(qs)) return 26;
   return 0;
 }
 
@@ -451,7 +454,7 @@ fetch('./toc.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status
     b.items.forEach(function(it){
       var rec = Object.assign({}, it, {
         bookId:b.id, bookTitle:b.title, bookOrd:idx,
-        nTitle:normalize(it.title), nSec:normalize(it.section||''), nBody:it.body?normalize(it.body):'', skel:skeleton(it.title)
+        nTitle:normalize(it.title), nSec:normalize(it.section||''), nBody:it.body?normalize(it.body):'', skel:skeleton(it.title), bodySkel:it.body?skeleton(it.body):''
       });
       allItems.push(rec);
     });
