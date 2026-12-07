@@ -61,7 +61,44 @@ let books=[], allItems=[], itemById=new Map(), currentTab='all', isAlpha=false, 
 let pdfDocs={}, currentBook=null, currentPage=1, totalPages=1;
 
 function isPureNum(s){ return /^[0-9၀-၉\s()\-.,]+$/.test(s) && /[0-9၀-၉]/.test(s); }
+function isLikelyZawgyi(s){
+  for (var i = 0; i < s.length; i++){
+    var c = s.charCodeAt(i);
+    if (c === 0x1033 || c === 0x1034 || c === 0x103D || (c >= 0x1060 && c <= 0x1097)) return true;
+    if (c === 0x1031 && i + 1 < s.length && s.charCodeAt(i + 1) >= 0x1000 && s.charCodeAt(i + 1) <= 0x102A) return true;
+    if (c === 0x103B && i + 1 < s.length && s.charCodeAt(i + 1) >= 0x1000 && s.charCodeAt(i + 1) <= 0x1021) return true;
+  }
+  return false;
+}
+function zawgyiToUnicode(s){
+  if (!isLikelyZawgyi(s)) return s;
+  var out = '';
+  for (var i = 0; i < s.length; i++){
+    var c = s.charCodeAt(i);
+    if (c === 0x1033) out += '\u102F';
+    else if (c === 0x1034) out += '\u1030';
+    else if (c === 0x1039) out += '\u103A';
+    else if (c === 0x103A) out += '\u103B';
+    else if (c === 0x103B || (c >= 0x107E && c <= 0x1084)) out += '\u103C';
+    else if (c === 0x103C) out += '\u103D';
+    else if (c === 0x103D || c === 0x1087) out += '\u103E';
+    else if (c === 0x106A) out += '\u1009';
+    else if (c === 0x106B) out += '\u100A';
+    else if (c === 0x1088) out += '\u103E\u102F';
+    else if (c === 0x1089) out += '\u103E\u1030';
+    else if (c === 0x108A) out += '\u103D\u103E';
+    else if (c === 0x108E) out += '\u102D\u1036';
+    else if (c === 0x108F) out += '\u1014';
+    else if (c === 0x1090) out += '\u101B';
+    else if (c === 0x1094 || c === 0x1095) out += '\u1037';
+    else out += s[i];
+  }
+  out = out.replace(/(\u103C)([\u1000-\u1021])/g, '$2$1');
+  out = out.replace(/(\u1031)([\u1000-\u1021])([\u103B-\u103E]*)/g, '$2$3$1');
+  return out;
+}
 function normalize(s){
+  s = zawgyiToUnicode(String(s || ''));
   const pure = isPureNum(s);
   let out='';
   for (const ch of s.toLowerCase()){
@@ -102,6 +139,10 @@ function scoreMatch(item, raw){
   if (String(item.number).startsWith(q)||String(item.bookPage)===q) return 45;
   const toks = raw.trim().split(/\s+/).map(normalize).filter(Boolean);
   if (toks.length>1 && toks.every(t=>(item.nTitle+' '+item.nSec).includes(t))) return 65;
+  if (item.nBody) {
+    if (item.nBody.includes(q)) return 38;
+    if (toks.length>1 && toks.every(function(t){ return item.nBody.includes(t); })) return 34;
+  }
   const qs = skeleton(raw);
   if (qs.length>=2 && item.skel.includes(qs)) return 30;
   return 0;
@@ -410,7 +451,7 @@ fetch('./toc.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status
     b.items.forEach(function(it){
       var rec = Object.assign({}, it, {
         bookId:b.id, bookTitle:b.title, bookOrd:idx,
-        nTitle:normalize(it.title), nSec:normalize(it.section||''), skel:skeleton(it.title)
+        nTitle:normalize(it.title), nSec:normalize(it.section||''), nBody:it.body?normalize(it.body):'', skel:skeleton(it.title)
       });
       allItems.push(rec);
     });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ghazalbook-pwa-v3.3.4';
+const CACHE_NAME = 'ghazalbook-pwa-v3.4.0';
 const SHELL_ASSETS = [
   './',
   './index.html',

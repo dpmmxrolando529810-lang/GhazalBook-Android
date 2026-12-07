@@ -36,10 +36,56 @@ object BurmeseSearchNormalizer {
         return hasDigit
     }
 
+    /**
+     * Lightweight, zero-dependency Zawgyi -> Myanmar Unicode auto-converter for Search queries.
+     * Single-pass mapping prevents double-replacement bugs.
+     */
+    fun isLikelyZawgyi(input: String): Boolean {
+        for (i in input.indices) {
+            val c = input[i].code
+            if (c == 0x1033 || c == 0x1034 || c == 0x103D || c in 0x1060..0x1097) return true
+            if (c == 0x1031 && i + 1 < input.length && input[i + 1].code in 0x1000..0x102A) return true
+            if (c == 0x103B && i + 1 < input.length && input[i + 1].code in 0x1000..0x1021) return true
+        }
+        return false
+    }
+
+    fun zawgyiToUnicode(input: String): String {
+        if (!isLikelyZawgyi(input)) return input
+        val sb = StringBuilder(input.length + 8)
+        for (ch in input) {
+            when (ch.code) {
+                0x1033 -> sb.append('\u102F')
+                0x1034 -> sb.append('\u1030')
+                0x1039 -> sb.append('\u103A')
+                0x103A -> sb.append('\u103B')
+                0x103B, 0x107E, 0x107F, 0x1080, 0x1081, 0x1082, 0x1083, 0x1084 -> sb.append('\u103C')
+                0x103C -> sb.append('\u103D')
+                0x103D, 0x1087 -> sb.append('\u103E')
+                0x106A -> sb.append('\u1009')
+                0x106B -> sb.append('\u100A')
+                0x1088 -> { sb.append('\u103E'); sb.append('\u102F') }
+                0x1089 -> { sb.append('\u103E'); sb.append('\u1030') }
+                0x108A -> { sb.append('\u103D'); sb.append('\u103E') }
+                0x108E -> { sb.append('\u102D'); sb.append('\u1036') }
+                0x108F -> sb.append('\u1014')
+                0x1090 -> sb.append('\u101B')
+                0x1094, 0x1095 -> sb.append('\u1037')
+                else -> sb.append(ch)
+            }
+        }
+        var s = sb.toString()
+        // Reorder visual pre-consonant ေ (U+1031) and medial ra ြ (U+103C) after base consonant
+        s = Regex("(\u103C)([\u1000-\u1021])").replace(s, "$2$1")
+        s = Regex("(\u1031)([\u1000-\u1021])([\u103B-\u103E]*)").replace(s, "$2$3$1")
+        return s
+    }
+
     fun normalize(input: String): String {
-        val pureNum = isPureNumber(input)
-        val sb = StringBuilder(input.length)
-        for (ch in input.lowercase()) {
+        val cleaned = zawgyiToUnicode(input)
+        val pureNum = isPureNumber(cleaned)
+        val sb = StringBuilder(cleaned.length)
+        for (ch in cleaned.lowercase()) {
             when {
                 ch.isWhitespace() || ch in stripChars -> { /* strip */ }
                 pureNum && ch in myanmarDigitMap -> sb.append(myanmarDigitMap[ch])
@@ -138,11 +184,17 @@ object BurmeseSearchNormalizer {
             }
         }
 
-        // 3. Consonant-skeleton fuzzy fallback (typo/vowel tolerant)
+        // 3. Full-text body search (searches inside poem text when OCR body is indexed)
+        if (item.normalizedBody.isNotEmpty()) {
+            if (item.normalizedBody.contains(q)) return 40
+            if (tokens.size > 1 && tokens.all { item.normalizedBody.contains(it) }) return 36
+        }
+
+        // 4. Consonant-skeleton fuzzy fallback (typo/vowel tolerant)
         val qSkel = consonantSkeleton(trimmed)
         if (qSkel.length >= 2) {
             val titleSkel = consonantSkeleton(item.title)
-            if (titleSkel.startsWith(qSkel)) return 38
+            if (titleSkel.startsWith(qSkel)) return 34
             if (titleSkel.contains(qSkel)) return 30
         }
 

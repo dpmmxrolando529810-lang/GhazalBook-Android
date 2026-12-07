@@ -66,6 +66,7 @@ class PdfRepository(private val context: Context) {
                 val itObj = itemsArr.getJSONObject(j)
                 val title = itObj.getString("title")
                 val section = itObj.optString("section", "")
+                val body = itObj.optString("body", "")
                 val bookPage = itObj.getInt("bookPage")
                 val meta = if (section.isNotEmpty()) {
                     "$bookTitle • စာမျက်နှာ $bookPage • $section"
@@ -89,7 +90,9 @@ class PdfRepository(private val context: Context) {
                         displayMeta = meta,
                         letterGroup = BurmeseSearchNormalizer.letterGroup(title),
                         alphaIndex = BurmeseSearchNormalizer.alphabetIndex(title),
-                        bookOrd = i
+                        bookOrd = i,
+                        body = body,
+                        normalizedBody = if (body.isNotEmpty()) BurmeseSearchNormalizer.normalize(body) else ""
                     )
                 )
             }

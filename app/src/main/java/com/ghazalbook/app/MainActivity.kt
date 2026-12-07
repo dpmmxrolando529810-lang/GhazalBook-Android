@@ -434,7 +434,7 @@ private fun TocBrowserPane(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 6.dp),
-                placeholder = { Text("မာတိကာ၊ နံပါတ် (ဥပမာ 150) သို့မဟုတ် အသံ ရိုက်ရှာပါ...") },
+                placeholder = { Text("ခေါင်းစဉ်၊ စာကိုယ်၊ နံပါတ် (150) ရိုက်ရှာပါ...") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {

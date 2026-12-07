@@ -19,7 +19,9 @@ data class TocItem(
     val displayMeta: String,
     val letterGroup: String,
     val alphaIndex: Int,
-    val bookOrd: Int
+    val bookOrd: Int,
+    val body: String = "",
+    val normalizedBody: String = ""
 )
 
 @Immutable
