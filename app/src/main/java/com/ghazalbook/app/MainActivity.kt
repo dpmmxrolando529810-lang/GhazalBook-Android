@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 @Immutable
 private sealed interface ListRow {
     @Immutable data class Header(val letter: String, val count: Int) : ListRow
-    @Immutable data class Entry(val item: TocItem) : ListRow
+    @Immutable data class Entry(val item: TocItem, val snippet: String? = null) : ListRow
 }
 
 private val CardShape = RoundedCornerShape(12.dp)
@@ -347,7 +347,10 @@ private fun TocBrowserPane(
                             .thenBy { it.first.bookOrd }
                             .thenBy { it.first.number }
                     )
-                    .map { ListRow.Entry(it.first) }
+                    .map { (itItem, score) ->
+                        val snip = if (score <= 40) BurmeseSearchNormalizer.extractBodySnippet(itItem.body, query) else null
+                        ListRow.Entry(itItem, snip)
+                    }
                 Triple(matched, emptyMap<String, Int>(), matched.size)
             } else if (isAlphaMode && (activeChip == null || activeChip !in BurmeseSearchNormalizer.specialSections)) {
                 val sorted = base.sortedWith(
@@ -542,6 +545,7 @@ private fun TocBrowserPane(
                                 val item = row.item
                                 GhazalRowCard(
                                     item = item,
+                                    snippet = row.snippet,
                                     isSaved = bookmarks.contains(item.id),
                                     onOpen = onItemOpen,
                                     onToggleBookmark = onToggleBookmark
@@ -559,6 +563,7 @@ private fun TocBrowserPane(
 @Composable
 private fun GhazalRowCard(
     item: TocItem,
+    snippet: String?,
     isSaved: Boolean,
     onOpen: (TocItem) -> Unit,
     onToggleBookmark: (String) -> Unit
@@ -605,6 +610,16 @@ private fun GhazalRowCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            if (!snippet.isNullOrEmpty()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = snippet,
+                    fontSize = 12.sp,
+                    color = colors.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
         IconButton(onClick = { onToggleBookmark(item.id) }) {
             Icon(

@@ -209,4 +209,27 @@ object BurmeseSearchNormalizer {
 
         return 0
     }
+
+    /**
+     * Extracts a clean ~65-char matched snippet from OCR body when searching inside poem text.
+     */
+    fun extractBodySnippet(body: String, rawQuery: String): String? {
+        if (body.isEmpty() || rawQuery.isBlank()) return null
+        val cleaned = zawgyiToUnicode(rawQuery.trim())
+        val firstToken = cleaned.split(Regex("\s+")).firstOrNull { it.isNotEmpty() } ?: return null
+        val qNorm = normalize(firstToken)
+        if (qNorm.length < 2) return null
+        // Direct search first (with ၀->ဝ fix)
+        val probe = firstToken.replace('၀', 'ဝ')
+        var idx = body.indexOf(probe, ignoreCase = true)
+        if (idx < 0 && probe.length >= 3) {
+            idx = body.indexOf(probe.take(3), ignoreCase = true)
+        }
+        if (idx < 0) return null
+        val start = (idx - 18).coerceAtLeast(0)
+        val end = (idx + probe.length + 34).coerceAtMost(body.length)
+        val prefix = if (start > 0) "…" else ""
+        val suffix = if (end < body.length) "…" else ""
+        return prefix + body.substring(start, end).trim() + suffix
+    }
 }

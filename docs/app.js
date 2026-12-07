@@ -182,11 +182,11 @@ function renderList(){
   let items = allItems.filter(it => currentTab==='all' || it.bookId===currentTab);
   const cont = document.getElementById('listContainer');
   if (q){
-    items = items.map(it=>({it, s:scoreMatch(it,q)})).filter(x=>x.s>0)
-      .sort((a,b)=>b.s-a.s || a.it.bookOrd-b.it.bookOrd || a.it.number-b.it.number).map(x=>x.it);
-    document.getElementById('countLabel').textContent = `စုစုပေါင်း ${items.length} ပုဒ်`;
-    if (!items.length) cont.innerHTML = '<p class="empty-msg">ရှာဖွေမှုနှင့် ကိုက်ညီသော ဂဇလ်မတွေ့ပါ</p>';
-    else paintChunks(cont, items.map(cardHtml));
+    var scored = items.map(function(it){ return {it:it, s:scoreMatch(it,q)}; }).filter(function(x){ return x.s>0; })
+      .sort(function(a,b){ return b.s-a.s || a.it.bookOrd-b.it.bookOrd || a.it.number-b.it.number; });
+    document.getElementById('countLabel').textContent = `စုစုပေါင်း ${scored.length} ပုဒ်`;
+    if (!scored.length) cont.innerHTML = '<p class="empty-msg">ရှာဖွေမှုနှင့် ကိုက်ညီသော ဂဇလ်မတွေ့ပါ</p>';
+    else paintChunks(cont, scored.map(function(x){ return cardHtml(x.it, x.s <= 40 ? extractBodySnippet(x.it.body, q) : ''); }));
   } else if (isAlpha && (!activeChip || !SPECIAL.has(activeChip))){
     const groups = {};
     items.forEach(it=>{ const g=letterGroup(it.title); (groups[g]=groups[g]||[]).push(it); });
@@ -217,10 +217,24 @@ function escapeHtml(s){
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-function cardHtml(it){
-  if (it.html) return it.html;
+function extractBodySnippet(body, raw){
+  if (!body || !raw) return '';
+  var cleaned = zawgyiToUnicode(String(raw).trim());
+  var firstTok = cleaned.split(/\s+/)[0] || '';
+  if (firstTok.length < 2) return '';
+  var probe = firstTok.replace(/၀/g, 'ဝ');
+  var idx = body.indexOf(probe);
+  if (idx < 0 && probe.length >= 3) idx = body.indexOf(probe.slice(0, 3));
+  if (idx < 0) return '';
+  var st = Math.max(0, idx - 18);
+  var en = Math.min(body.length, idx + probe.length + 34);
+  return (st > 0 ? '…' : '') + body.slice(st, en).trim() + (en < body.length ? '…' : '');
+}
+function cardHtml(it, snip){
+  if (!snip && it.html) return it.html;
   const meta = escapeHtml(it.bookTitle) + ' • စာမျက်နှာ ' + escapeHtml(it.bookPage) + (it.section ? ' • ' + escapeHtml(it.section) : '');
-  return '<div class="card" data-id="' + escapeHtml(it.id) + '"><div class="badge">' + escapeHtml(it.number) + '</div><div class="card-body"><div class="card-title">' + escapeHtml(it.title) + '</div><div class="card-meta">' + meta + '</div></div></div>';
+  const snHtml = snip ? '<div class="card-snippet">' + escapeHtml(snip) + '</div>' : '';
+  return '<div class="card" data-id="' + escapeHtml(it.id) + '"><div class="badge">' + escapeHtml(it.number) + '</div><div class="card-body"><div class="card-title">' + escapeHtml(it.title) + '</div><div class="card-meta">' + meta + '</div>' + snHtml + '</div></div>';
 }
 function paintChunks(cont, chunks){
   const token = ++listRenderToken;
@@ -461,6 +475,15 @@ fetch('./toc.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status
   });
   allItems.forEach(function(x){ x.html = cardHtml(x); itemById.set(x.id, x); });
   renderChips(); renderList();
+  // Silently load split ./body.json in background so initial TOC loads in <0.05s (~60KB)!
+  fetch('./body.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(bmap){
+    if (!bmap) return;
+    allItems.forEach(function(x){
+      var bt = bmap[x.id];
+      if (bt) { x.body = bt; x.nBody = normalize(bt); x.bodySkel = skeleton(bt); }
+    });
+    if (document.getElementById('searchInput').value.trim()) renderList();
+  }).catch(function(){});
   // Check 0.1s WebP Image Mode manifest first; fallback to PDF.js pre-warm only if WebP unavailable
   fetch('./pages/manifest.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(m){
     if (m && supportsWebP) {
