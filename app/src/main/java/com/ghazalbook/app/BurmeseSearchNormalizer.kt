@@ -216,7 +216,7 @@ object BurmeseSearchNormalizer {
     fun extractBodySnippet(body: String, rawQuery: String): String? {
         if (body.isEmpty() || rawQuery.isBlank()) return null
         val cleaned = zawgyiToUnicode(rawQuery.trim())
-        val firstToken = cleaned.split(Regex("\s+")).firstOrNull { it.isNotEmpty() } ?: return null
+        val firstToken = cleaned.split(Regex("\\s+")).firstOrNull { it.isNotEmpty() } ?: return null
         val qNorm = normalize(firstToken)
         if (qNorm.length < 2) return null
         // Direct search first (with ၀->ဝ fix)

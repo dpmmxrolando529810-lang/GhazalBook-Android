@@ -12,8 +12,8 @@ android {
         applicationId = "com.ghazalbook.reader"
         minSdk = 21
         targetSdk = 35
-        versionCode = 19
-        versionName = "3.5.0"
+        versionCode = 20
+        versionName = "3.5.1"
     }
 
     signingConfigs {
