@@ -1,21 +1,7 @@
 #!/usr/bin/env python3
 """
-100% Free Phone-Friendly Burmese OCR Indexer (Verified Dec 2026 Latest Free-Tier Gemini Models)
+100% Free Phone-Friendly Burmese OCR Indexer (v2 — Zero-Timeout, Live % Bar, Safe Parts + Auto-Split)
 Works for BOTH printed books (barawin.pdf, gyarwin.pdf) AND handwritten Burmese books.
-
-Features:
-- Uses 100% VERIFIED FREE-TIER LATEST Dec 2026 Gemini API models (auto-fallback):
-  gemini-4-hydrogen -> gemini-3.8-flash -> gemini-3.6-flash -> gemini-3.5-flash-lite
-- Zero heavy SDKs (uses Python stdlib urllib + PyMuPDF)
-- Multi-page batching (default 5 pages/request; use --batch 8 for ~34 calls on 265 pages)
-- Auto-Resume checkpoint (.ocr_cache/<book_id>.json) if phone sleeps or quota pauses
-- Updates app/src/main/assets/toc.json and runs scripts/split_web_toc.py automatically
-
-Usage in GitHub Codespaces:
-  export GEMINI_API_KEY="your_ai_studio_key"
-  python3 scripts/gemini_ocr_index.py --batch 8
-  # For handwritten book:
-  python3 scripts/gemini_ocr_index.py --handwritten --batch 4 --dpi 180
 """
 import argparse
 import base64
@@ -29,26 +15,37 @@ import urllib.error
 import urllib.request
 
 DEFAULT_MODELS = [
+    "gemini-3.5-flash-lite",
     "gemini-4-hydrogen",
     "gemini-3.8-flash",
     "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
 ]
+
+SAFETY_SETTINGS = [
+    {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+    {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
+    {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
+    {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"},
+]
+
+
+def log(msg: str):
+    print(msg, flush=True)
 
 
 def ensure_pymupdf():
     try:
-        import fitz  # noqa: F401
+        import pymupdf  # noqa: F401
     except ImportError:
-        print("Installing pymupdf...")
+        log("Installing pymupdf...")
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True)
 
 
-def render_page_jpeg_b64(doc, page_num_1based: int, dpi: int, quality: int = 82) -> str:
-    import fitz
+def render_page_jpeg_b64(doc, page_num_1based: int, dpi: int, quality: int = 80) -> str:
+    import pymupdf
     page = doc[page_num_1based - 1]
-    mat = fitz.Matrix(dpi / 72.0, dpi / 72.0)
-    pix = page.get_pixmap(matrix=mat, colorspace=fitz.csGRAY, alpha=False)
+    mat = pymupdf.Matrix(dpi / 72.0, dpi / 72.0)
+    pix = page.get_pixmap(matrix=mat, colorspace=pymupdf.csGRAY, alpha=False)
     jpg_bytes = pix.tobytes("jpeg", jpg_quality=quality)
     return base64.b64encode(jpg_bytes).decode("ascii")
 
@@ -56,22 +53,22 @@ def render_page_jpeg_b64(doc, page_num_1based: int, dpi: int, quality: int = 82)
 def build_prompt(page_nums, handwritten: bool) -> str:
     mode_note = (
         "These are scanned pages of a HANDWRITTEN Burmese Ghazal (religious poetry) book. "
-        "Carefully read neat calligraphy/handwritten Myanmar script, stacked consonants, and Arabic/Urdu loanwords in Burmese."
+        "Carefully transcribe neat handwritten Myanmar script and Arabic/Urdu loanwords in Burmese."
         if handwritten
-        else "These are scanned pages of a PRINTED Burmese Ghazal (religious poetry) book containing Burmese script and Arabic/Urdu loanwords."
+        else "These are scanned pages of a PRINTED Burmese Ghazal (religious poetry) book."
     )
     pages_csv = ", ".join(str(p) for p in page_nums)
     return (
         f"{mode_note}\n"
-        f"The attached images correspond in exact order to PDF page numbers: [{pages_csv}].\n"
-        "Transcribe ALL Burmese text on each page into clean, standard Myanmar Unicode (NOT Zawgyi). "
-        "Preserve poetic line breaks where helpful, fix obvious scan smudges using context, and do NOT summarize or skip lines.\n"
+        f"Attached images correspond in exact order to PDF page numbers: [{pages_csv}].\n"
+        "Transcribe ALL Burmese text on each page into clean Myanmar Unicode (NOT Zawgyi). "
+        "Do NOT summarize or skip lines.\n"
         "Return ONLY valid JSON with this exact schema:\n"
         '{"pages": {"<page_number>": "<full Unicode text of that page>"}}'
     )
 
 
-def call_gemini_batch(api_key: str, model: str, page_b64_list, handwritten: bool, timeout: int = 120):
+def call_gemini_batch(api_key: str, model: str, page_b64_list, handwritten: bool, timeout: int = 180):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     page_nums = [p for p, _ in page_b64_list]
     parts = [{"text": build_prompt(page_nums, handwritten)}]
@@ -79,12 +76,19 @@ def call_gemini_batch(api_key: str, model: str, page_b64_list, handwritten: bool
         parts.append({"text": f"--- PDF Page {pnum} ---"})
         parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64}})
 
+    gen_cfg = {
+        "temperature": 0.1,
+        "maxOutputTokens": 8192,
+        "responseMimeType": "application/json",
+    }
+    # Keep thinking minimal on Gemini 3/4 so OCR responds in ~8-20s instead of timing out
+    if model.startswith(("gemini-3", "gemini-4")):
+        gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+
     payload = {
         "contents": [{"parts": parts}],
-        "generationConfig": {
-            "temperature": 0.1,
-            "responseMimeType": "application/json",
-        },
+        "generationConfig": gen_cfg,
+        "safetySettings": SAFETY_SETTINGS,
     }
     req = urllib.request.Request(
         url,
@@ -95,10 +99,20 @@ def call_gemini_batch(api_key: str, model: str, page_b64_list, handwritten: bool
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
 
-    text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    cands = data.get("candidates") or []
+    if not cands:
+        raise ValueError(f"Empty candidates: {str(data)[:160]}")
+    content = cands[0].get("content") or {}
+    out_parts = content.get("parts") or []
+    text_chunks = [p.get("text", "") for p in out_parts if isinstance(p, dict) and p.get("text") and not p.get("thought")]
+    text = "\n".join(text_chunks).strip()
+    if not text:
+        reason = cands[0].get("finishReason", "UNKNOWN")
+        raise ValueError(f"No text parts returned (finishReason={reason})")
+
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.DOTALL).strip()
     parsed = json.loads(text)
-    pages_obj = parsed.get("pages", parsed)
+    pages_obj = parsed.get("pages", parsed) if isinstance(parsed, dict) else {}
     result = {}
     for pnum in page_nums:
         val = pages_obj.get(str(pnum)) or pages_obj.get(f"page_{pnum}") or ""
@@ -109,7 +123,7 @@ def call_gemini_batch(api_key: str, model: str, page_b64_list, handwritten: bool
 def ocr_batch_with_fallback(api_key, models, page_b64_list, handwritten, delay_sec):
     last_err = None
     for model in models:
-        for attempt in range(1, 4):
+        for attempt in range(1, 3):
             try:
                 out = call_gemini_batch(api_key, model, page_b64_list, handwritten)
                 time.sleep(delay_sec)
@@ -118,48 +132,47 @@ def ocr_batch_with_fallback(api_key, models, page_b64_list, handwritten, delay_s
                 body = e.read().decode("utf-8", errors="ignore")[:220]
                 last_err = f"HTTP {e.code} ({model}): {body}"
                 if e.code == 429:
-                    wait = 12 * attempt
-                    print(f"  [429 Rate Limit] {model} -> waiting {wait}s (attempt {attempt}/3)...")
+                    wait = 15 * attempt
+                    log(f"  [429 Rate Limit] {model} -> waiting {wait}s...")
                     time.sleep(wait)
                     continue
                 elif e.code in (404, 403, 400):
-                    print(f"  [Skip Model] {model} returned HTTP {e.code}, switching to next model...")
+                    log(f"  [Skip {model}] HTTP {e.code} -> trying next model")
                     break
                 else:
                     time.sleep(5 * attempt)
             except Exception as e:
                 last_err = f"{type(e).__name__} ({model}): {e}"
-                print(f"  [Retry {attempt}/3] {last_err}")
+                log(f"  [Retry {attempt}/2] {last_err}")
                 time.sleep(4 * attempt)
     raise RuntimeError(f"All models failed for batch {[p for p, _ in page_b64_list]}: {last_err}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Gemini 4 Hydrogen / 3.8 Flash Latest Burmese OCR Indexer")
-    parser.add_argument("--toc", default="app/src/main/assets/toc.json", help="Path to toc.json")
-    parser.add_argument("--assets-dir", default="app/src/main/assets", help="Directory containing PDFs")
-    parser.add_argument("--cache-dir", default=".ocr_cache", help="Auto-resume cache directory")
-    parser.add_argument("--book", default="", help="Optional single book id to process (e.g. barawin)")
-    parser.add_argument("--batch", type=int, default=5, help="Pages per API request (default: 5)")
-    parser.add_argument("--dpi", type=int, default=160, help="Render DPI (default: 160; use 180 for handwriting)")
-    parser.add_argument("--delay", type=float, default=4.5, help="Seconds between requests")
-    parser.add_argument("--max-chars", type=int, default=3500, help="Max body chars stored per Ghazal item")
-    parser.add_argument("--handwritten", action="store_true", help="Use handwritten Burmese prompt mode")
-    parser.add_argument("--model", default="", help="Optional primary Gemini model override (e.g. gemini-4-hydrogen)")
+    parser = argparse.ArgumentParser(description="Gemini Vision Free-Tier Burmese OCR Indexer v2")
+    parser.add_argument("--toc", default="app/src/main/assets/toc.json")
+    parser.add_argument("--assets-dir", default="app/src/main/assets")
+    parser.add_argument("--cache-dir", default=".ocr_cache")
+    parser.add_argument("--book", default="")
+    parser.add_argument("--batch", type=int, default=2, help="Pages per request (default: 2 for fast zero-timeout)")
+    parser.add_argument("--dpi", type=int, default=150, help="Render DPI (150 printed, 180 handwritten)")
+    parser.add_argument("--delay", type=float, default=4.5)
+    parser.add_argument("--max-chars", type=int, default=3500)
+    parser.add_argument("--handwritten", action="store_true")
+    parser.add_argument("--model", default="")
     args = parser.parse_args()
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        print("ERROR: Set your Google AI Studio key first:")
-        print('  export GEMINI_API_KEY="AIzaSy..."')
+        log('ERROR: Run export GEMINI_API_KEY="AIzaSy..." first!')
         return 1
 
     if not os.path.exists(args.toc):
-        print(f"ERROR: {args.toc} not found. Run from your GhazalBook-Android repo root.")
+        log(f"ERROR: {args.toc} not found.")
         return 1
 
     ensure_pymupdf()
-    import fitz
+    import pymupdf
 
     models = [args.model] + [m for m in DEFAULT_MODELS if m != args.model] if args.model else list(DEFAULT_MODELS)
     os.makedirs(args.cache_dir, exist_ok=True)
@@ -174,11 +187,11 @@ def main():
 
         pdf_path = os.path.join(args.assets_dir, book["assetFile"])
         if not os.path.exists(pdf_path):
-            print(f"WARN: Missing PDF {pdf_path}, skipping {book_id}.")
+            log(f"WARN: Missing PDF {pdf_path}, skipping.")
             continue
 
         items = book.get("items", [])
-        doc = fitz.open(pdf_path)
+        doc = pymupdf.open(pdf_path)
         n_pages = len(doc)
 
         needed_pages = sorted(set(
@@ -193,25 +206,38 @@ def main():
                 page_cache = json.load(cf)
 
         remaining = [p for p in needed_pages if not page_cache.get(str(p))]
-        print(f"\n=== {book_id} ({len(needed_pages)} pages total | {len(page_cache)} cached | {len(remaining)} left) ===")
+        log(f"\n=== {book_id}: {len(page_cache)}/{len(needed_pages)} cached | {len(remaining)} left ===")
 
         for i in range(0, len(remaining), args.batch):
             chunk = remaining[i : i + args.batch]
-            print(f"[{book_id}] OCR pages {chunk[0]}..{chunk[-1]} ({i + len(chunk)}/{len(remaining)})...")
             page_b64_list = [(p, render_page_jpeg_b64(doc, p, args.dpi)) for p in chunk]
             try:
                 batch_out, used_model = ocr_batch_with_fallback(
                     api_key, models, page_b64_list, args.handwritten, args.delay
                 )
-                page_cache.update(batch_out)
-                with open(cache_path, "w", encoding="utf-8") as cf:
-                    json.dump(page_cache, cf, ensure_ascii=False, indent=2)
-                print(f"  OK ({used_model}) -> saved {len(page_cache)}/{len(needed_pages)} pages")
             except Exception as e:
-                print(f"\nSTOPPED (progress saved in {cache_path}): {e}")
-                print("Re-run the exact same command later to auto-resume!")
-                doc.close()
-                return 2
+                if len(chunk) > 1:
+                    log(f"  [Auto-Split] Retrying pages {chunk} one by one...")
+                    batch_out = {}
+                    used_model = "split"
+                    for p, b64 in page_b64_list:
+                        single_out, used_model = ocr_batch_with_fallback(
+                            api_key, models, [(p, b64)], args.handwritten, args.delay
+                        )
+                        batch_out.update(single_out)
+                else:
+                    log(f"\nSTOPPED (saved in {cache_path}): {e}")
+                    log("Re-run the same command later to auto-resume!")
+                    doc.close()
+                    return 2
+
+            page_cache.update(batch_out)
+            with open(cache_path, "w", encoding="utf-8") as cf:
+                json.dump(page_cache, cf, ensure_ascii=False, indent=2)
+            done = sum(1 for p in needed_pages if page_cache.get(str(p)))
+            pct = done * 100.0 / max(1, len(needed_pages))
+            bar = "#" * int(pct // 5) + "-" * (20 - int(pct // 5))
+            log(f"[{book_id}] [{bar}] {pct:5.1f}% ({done}/{len(needed_pages)}) | pages {chunk[0]}..{chunk[-1]} OK ({used_model})")
 
         doc.close()
 
@@ -225,12 +251,12 @@ def main():
 
     with open(args.toc, "w", encoding="utf-8") as f:
         json.dump(toc, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"\nUpdated {args.toc} successfully!")
+    log(f"\nUpdated {args.toc} successfully!")
 
     if os.path.exists("scripts/split_web_toc.py"):
         subprocess.run([sys.executable, "scripts/split_web_toc.py"], check=True)
 
-    print("ALL DONE! Now run: git add app/src/main/assets/toc.json web/toc.json web/body.json && git commit -m 'Upgrade OCR via Gemini 4 Hydrogen' && git push")
+    log("ALL DONE!")
     return 0
 
 
