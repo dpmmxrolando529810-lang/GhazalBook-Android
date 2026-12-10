@@ -1,7 +1,12 @@
 package com.ghazalbook.app
 
+import android.content.Context
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Display
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -34,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -49,12 +55,25 @@ private val BookmarkGold = Color(0xFFD97706)
 
 class MainActivity : ComponentActivity() {
     private lateinit var repo: PdfRepository
+    private var displayManager: DisplayManager? = null
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) {
+            requestMaxRefreshRate()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Eliminate 1 full-screen GPU window overdraw pass per frame at 60Hz-240Hz+
+        window.setBackgroundDrawable(null)
         window.decorView.filterTouchesWhenObscured = true
         requestMaxRefreshRate()
+
+        displayManager = getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+        displayManager?.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
 
         repo = PdfRepository(applicationContext)
         val store = BookmarkStore(applicationContext)
@@ -92,10 +111,34 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Enables Android 15/16/17+ ARR Touch Boost & HIGH frame rate without triggering
-     * HyperOS/MIUI's legacy "Based on app settings" 60Hz fallback trap.
+     * Universal Any-Hz Refresh Rate Engine (60Hz / 90Hz / 120Hz / 144Hz / 165Hz / 240Hz+):
+     * - Dynamically detects the display's highest hardware refresh rate without hardcoding 120Hz.
+     * - Android 15/16/17+ (API 35+): Uses official ARR Touch Boost + HIGH frame rate category
+     *   (never forces legacy modeId so HyperOS/MIUI never falls back to 60Hz).
+     * - Android 11-14 (API 30-34): Requests the exact hardware max Hz via preferredRefreshRate.
      */
     private fun requestMaxRefreshRate() {
+        val currentDisplay: Display? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            display
+        } else {
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay
+        }
+
+        val maxHz: Float = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && currentDisplay != null) {
+                val active = currentDisplay.mode
+                val sameResMax = currentDisplay.supportedModes
+                    .filter { it.physicalWidth == active.physicalWidth && it.physicalHeight == active.physicalHeight }
+                    .maxOfOrNull { it.refreshRate }
+                sameResMax ?: currentDisplay.supportedModes.maxOfOrNull { it.refreshRate } ?: 60f
+            } else {
+                60f
+            }
+        } catch (_: Throwable) {
+            60f
+        }
+
         if (Build.VERSION.SDK_INT >= 35) {
             try {
                 window.javaClass
@@ -116,6 +159,15 @@ class MainActivity : ComponentActivity() {
                     .invoke(dv, -4.0f) // View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
             } catch (_: Throwable) {
             }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && maxHz > 60f) {
+            try {
+                val lp = window.attributes
+                if (lp.preferredRefreshRate != maxHz) {
+                    lp.preferredRefreshRate = maxHz
+                    window.attributes = lp
+                }
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -126,6 +178,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        try {
+            displayManager?.unregisterDisplayListener(displayListener)
+        } catch (_: Throwable) {
+        }
         if (::repo.isInitialized) {
             repo.close()
         }
@@ -264,7 +320,7 @@ fun GhazalBookApp(
                             pdfRepository = repo,
                             bookmarks = bookmarks,
                             keepAwake = keepAwake,
-                                        showBackButton = false,
+                            showBackButton = false,
                             onToggleBookmark = { id -> bookmarks = store.toggleBookmark(id) },
                             onToggleKeepAwake = {
                                 keepAwake = !keepAwake
@@ -328,6 +384,8 @@ private fun TocBrowserPane(
         mutableStateOf(Triple(emptyList<ListRow>(), emptyMap<String, Int>(), allItems.size))
     }
     LaunchedEffect(allItems, query, isAlphaMode, selectedChip, showBookmarksOnly, bookmarkFilterKey) {
+        // 55ms smart debounce on active typing prevents mid-keystroke CPU spikes at 120Hz-240Hz+
+        if (query.isNotBlank()) delay(55)
         computedState = withContext(Dispatchers.Default) {
             val base = if (showBookmarksOnly) {
                 allItems.filter { bookmarks.contains(it.id) }
@@ -337,9 +395,10 @@ private fun TocBrowserPane(
             val activeChip = selectedChip
 
             if (query.isNotBlank()) {
+                val pq = BurmeseSearchNormalizer.prepareQuery(query)
                 val matched = base
                     .mapNotNull { item ->
-                        val score = BurmeseSearchNormalizer.scoreMatch(item, query)
+                        val score = BurmeseSearchNormalizer.scoreMatch(item, pq)
                         if (score > 0) item to score else null
                     }
                     .sortedWith(
@@ -413,7 +472,7 @@ private fun TocBrowserPane(
                         Icon(
                             imageVector = if (showBookmarksOnly) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                             contentDescription = "Bookmarks",
-                            tint = if (showBookmarksOnly) Color(0xFFD97706) else LocalContentColor.current
+                            tint = if (showBookmarksOnly) BookmarkGold else LocalContentColor.current
                         )
                     }
                     IconButton(onClick = onToggleDark) {
@@ -460,21 +519,21 @@ private fun TocBrowserPane(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                item {
+                item(key = "__NUM__", contentType = "mode") {
                     FilterChip(
                         selected = !isAlphaMode && selectedChip == null && !isSearching,
                         onClick = onSelectNumericMode,
                         label = { Text("၁→၂၄၀", fontWeight = FontWeight.SemiBold, fontSize = 13.sp) }
                     )
                 }
-                item {
+                item(key = "__ALP__", contentType = "mode") {
                     FilterChip(
                         selected = isAlphaMode && selectedChip == null && !isSearching,
                         onClick = onSelectAlphaMode,
                         label = { Text("က→အ", fontWeight = FontWeight.SemiBold, fontSize = 13.sp) }
                     )
                 }
-                items(letterChips) { chip ->
+                items(letterChips, key = { it }, contentType = { "chip" }) { chip ->
                     FilterChip(
                         selected = selectedChip == chip,
                         onClick = { onChipClick(chip, headerIndexMap[chip]) },
@@ -515,7 +574,7 @@ private fun TocBrowserPane(
                             is ListRow.Header -> {
                                 Surface(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = BadgeShape,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(top = 6.dp, bottom = 2.dp)
@@ -558,7 +617,6 @@ private fun TocBrowserPane(
         }
     }
 }
-
 
 @Composable
 private fun GhazalRowCard(

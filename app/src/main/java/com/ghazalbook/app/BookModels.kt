@@ -21,10 +21,13 @@ data class TocItem(
     val alphaIndex: Int,
     val bookOrd: Int,
     val body: String = "",
-    val normalizedBody: String = ""
+    val normalizedBody: String = "",
+    val titleSkeleton: String = "",
+    val bodySkeleton: String = "",
+    val numStr: String = "",
+    val pageStr: String = ""
 )
 
-@Immutable
 data class BookInfo(
     val id: String,
     val title: String,

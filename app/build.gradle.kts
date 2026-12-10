@@ -12,8 +12,9 @@ android {
         applicationId = "com.ghazalbook.reader"
         minSdk = 21
         targetSdk = 35
-        versionCode = 22
-        versionName = "3.7.0"
+        versionCode = 25
+        versionName = "4.0.0"
+        resourceConfigurations += listOf("en", "my")
     }
 
     signingConfigs {
@@ -34,8 +35,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             val ksFile = file(System.getenv("KEYSTORE_PATH") ?: "release.keystore")
             if (ksFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
@@ -60,6 +65,15 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    packaging {
+        resources {
+            excludes += listOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "META-INF/versions/**"
+            )
+        }
     }
 
     androidResources {

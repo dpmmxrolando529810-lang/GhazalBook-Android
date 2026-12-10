@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
@@ -53,11 +54,32 @@ class PdfRepository(private val context: Context) {
     // Dedicated 1-slot cache for 4K Ultra-HD zoomed page so memory stays safe on every device
     private val ultraHdCache = LruCache<String, ImageBitmap>(1)
 
+    /**
+     * Promotes a software ARGB_8888 bitmap directly to immutable GPU VRAM (Bitmap.Config.HARDWARE)
+     * on Android 8.0+ (API 26+), eliminating duplicate RAM+VRAM copies and accelerating Skia/Vulkan
+     * texture sampling at 120Hz-240Hz+. Falls back safely to software bitmap if unavailable.
+     */
+    private fun toFastGpuImageBitmap(src: Bitmap): Pair<ImageBitmap, Int> {
+        val sizeKb = (src.byteCount / 1024).coerceAtLeast(1)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                val hw = src.copy(Bitmap.Config.HARDWARE, false)
+                if (hw != null) {
+                    src.recycle()
+                    return hw.asImageBitmap() to sizeKb
+                }
+            } catch (_: Throwable) {
+            }
+        }
+        src.prepareToDraw()
+        return src.asImageBitmap() to sizeKb
+    }
+
     suspend fun loadBooks(): List<BookInfo> = withContext(Dispatchers.IO) {
         val jsonStr = context.assets.open("toc.json").bufferedReader().use { it.readText() }
         val root = JSONObject(jsonStr)
         val booksArr = root.getJSONArray("books")
-        val result = mutableListOf<BookInfo>()
+        val result = ArrayList<BookInfo>(booksArr.length())
 
         for (i in 0 until booksArr.length()) {
             val bObj = booksArr.getJSONObject(i)
@@ -67,14 +89,18 @@ class PdfRepository(private val context: Context) {
             val assetFile = bObj.getString("assetFile")
             val totalPages = bObj.getInt("totalPages")
             val itemsArr = bObj.getJSONArray("items")
-            val items = mutableListOf<TocItem>()
+            val items = ArrayList<TocItem>(itemsArr.length())
 
             for (j in 0 until itemsArr.length()) {
                 val itObj = itemsArr.getJSONObject(j)
                 val title = itObj.getString("title")
                 val section = itObj.optString("section", "")
                 val body = itObj.optString("body", "")
+                val number = itObj.getInt("number")
                 val bookPage = itObj.getInt("bookPage")
+                val nTitle = BurmeseSearchNormalizer.normalize(title)
+                val nSec = BurmeseSearchNormalizer.normalize(section)
+                val nBody = if (body.isNotEmpty()) BurmeseSearchNormalizer.normalize(body) else ""
                 val meta = if (section.isNotEmpty()) {
                     "$bookTitle • စာမျက်နှာ $bookPage • $section"
                 } else {
@@ -87,19 +113,23 @@ class PdfRepository(private val context: Context) {
                         bookTitle = bookTitle,
                         assetFile = assetFile,
                         totalPages = totalPages,
-                        number = itObj.getInt("number"),
+                        number = number,
                         title = title,
                         section = section,
                         bookPage = bookPage,
                         pdfPage = itObj.getInt("pdfPage"),
-                        normalizedTitle = BurmeseSearchNormalizer.normalize(title),
-                        normalizedSection = BurmeseSearchNormalizer.normalize(section),
+                        normalizedTitle = nTitle,
+                        normalizedSection = nSec,
                         displayMeta = meta,
                         letterGroup = BurmeseSearchNormalizer.letterGroup(title),
                         alphaIndex = BurmeseSearchNormalizer.alphabetIndex(title),
                         bookOrd = i,
                         body = body,
-                        normalizedBody = if (body.isNotEmpty()) BurmeseSearchNormalizer.normalize(body) else ""
+                        normalizedBody = nBody,
+                        titleSkeleton = BurmeseSearchNormalizer.consonantSkeletonFromNormalized(nTitle),
+                        bodySkeleton = if (nBody.isNotEmpty()) BurmeseSearchNormalizer.consonantSkeletonFromNormalized(nBody) else "",
+                        numStr = number.toString(),
+                        pageStr = bookPage.toString()
                     )
                 )
             }
@@ -189,8 +219,7 @@ class PdfRepository(private val context: Context) {
                     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     bmp.eraseColor(Color.WHITE)
                     page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                    bmp.prepareToDraw()
-                    bmp.asImageBitmap()
+                    toFastGpuImageBitmap(bmp).first
                 }
             }
         }
@@ -217,9 +246,8 @@ class PdfRepository(private val context: Context) {
                     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     bmp.eraseColor(Color.WHITE)
                     page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
-                    bmp.prepareToDraw()
-                    val img = bmp.asImageBitmap()
-                    pageCache.put(cacheKey, CachedPage(img, bmp.byteCount / 1024))
+                    val (img, sizeKb) = toFastGpuImageBitmap(bmp)
+                    pageCache.put(cacheKey, CachedPage(img, sizeKb))
                     img
                 }
             }
@@ -246,8 +274,7 @@ class PdfRepository(private val context: Context) {
                         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                         bmp.eraseColor(Color.WHITE)
                         page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
-                        bmp.prepareToDraw()
-                        val img = bmp.asImageBitmap()
+                        val (img, _) = toFastGpuImageBitmap(bmp)
                         ultraHdCache.put(cacheKey, img)
                         img
                     }
@@ -256,7 +283,6 @@ class PdfRepository(private val context: Context) {
                 }
             }
         }
-
 
     /**
      * Pass 4: True 1:1 Native Matrix Viewport Tile Render (up to 8x zoom / 1,200+ DPI effective).
@@ -294,8 +320,7 @@ class PdfRepository(private val context: Context) {
                     val bmp = Bitmap.createBitmap(vw.toInt(), vh.toInt(), Bitmap.Config.ARGB_8888)
                     bmp.eraseColor(Color.WHITE)
                     page.render(bmp, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
-                    bmp.prepareToDraw()
-                    bmp.asImageBitmap()
+                    toFastGpuImageBitmap(bmp).first
                 }
             } catch (_: OutOfMemoryError) {
                 null

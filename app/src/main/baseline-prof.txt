@@ -1,0 +1,16 @@
+# GhazalBook v4.0.0 — ART Startup & Hot-Path Baseline Profile (AOT compiled on install)
+HSPLcom/ghazalbook/app/MainActivity;->**(**)**
+HSPLcom/ghazalbook/app/MainActivityKt;->**(**)**
+HSPLcom/ghazalbook/app/PdfReaderScreenKt;->**(**)**
+HSPLcom/ghazalbook/app/PdfRepository;->**(**)**
+HSPLcom/ghazalbook/app/BurmeseSearchNormalizer;->**(**)**
+HSPLcom/ghazalbook/app/BookmarkStore;->getBookmarks()Ljava/util/Set;
+HSPLcom/ghazalbook/app/BookmarkStore;->isDarkMode()Z
+HSPLcom/ghazalbook/app/BookmarkStore;->isKeepAwake()Z
+Lcom/ghazalbook/app/MainActivity;
+Lcom/ghazalbook/app/BookInfo;
+Lcom/ghazalbook/app/TocItem;
+Lcom/ghazalbook/app/PdfRepository;
+Lcom/ghazalbook/app/BurmeseSearchNormalizer;
+Lcom/ghazalbook/app/BurmeseSearchNormalizer$PreparedQuery;
+Lcom/ghazalbook/app/BookmarkStore;

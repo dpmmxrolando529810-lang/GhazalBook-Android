@@ -32,21 +32,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.FilterQuality
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,7 +71,7 @@ fun PdfReaderScreen(
     var pdfMissing by remember(book.assetFile) { mutableStateOf(false) }
     var showJumpDialog by remember { mutableStateOf(false) }
     var nightInvert by remember { mutableStateOf(false) }
-    var activeZoomScale by remember { mutableFloatStateOf(1f) }
+    var isPageZoomed by remember { mutableStateOf(false) }
 
     val pagerState = rememberPagerState(
         initialPage = (initialPdfPage - 1).coerceIn(0, (actualPageCount - 1).coerceAtLeast(0)),
@@ -108,8 +109,10 @@ fun PdfReaderScreen(
         }
     }
 
-    // Use settledPage so ZERO recomposition or IO prefetch fires mid-fling (locked 60Hz-240Hz swipe)
+    // Use settledPage so ZERO recomposition or IO prefetch fires mid-fling (locked 60Hz-240Hz+ swipe)
     val settledPage by remember { derivedStateOf { pagerState.settledPage + 1 } }
+    val canGoPrev by remember { derivedStateOf { pagerState.settledPage > 0 } }
+    val canGoNext by remember(actualPageCount) { derivedStateOf { pagerState.settledPage < actualPageCount - 1 } }
     val currentPage = settledPage
     val activeItem = remember(settledPage, book) {
         book.items.lastOrNull { it.pdfPage <= settledPage }
@@ -118,7 +121,7 @@ fun PdfReaderScreen(
 
     LaunchedEffect(book.assetFile, settledPage, pdfMissing) {
         if (!pdfMissing) {
-            activeZoomScale = 1f
+            isPageZoomed = false
             // Wait until fling is completely settled & active page owns Mutex first, then prefetch ±2
             delay(80)
             if (settledPage < actualPageCount) {
@@ -221,7 +224,7 @@ fun PdfReaderScreen(
                                 coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
                             }
                         },
-                        enabled = pagerState.currentPage > 0
+                        enabled = canGoPrev
                     ) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Prev")
                         Spacer(Modifier.width(4.dp))
@@ -242,7 +245,7 @@ fun PdfReaderScreen(
                                 coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                             }
                         },
-                        enabled = pagerState.currentPage < actualPageCount - 1
+                        enabled = canGoNext
                     ) {
                         Text("နောက်")
                         Spacer(Modifier.width(4.dp))
@@ -281,58 +284,69 @@ fun PdfReaderScreen(
                 HorizontalPager(
                     state = pagerState,
                     beyondViewportPageCount = 2,
-                    userScrollEnabled = activeZoomScale <= 1.05f,
+                    userScrollEnabled = !isPageZoomed,
                     modifier = Modifier.fillMaxSize()
                 ) { pageIndex ->
                     val pageNum = pageIndex + 1
                     var pageImg by remember(book.assetFile, pageNum) {
                         mutableStateOf<ImageBitmap?>(pdfRepository.getCachedImage(book.assetFile, pageNum))
                     }
-                    var scale by remember(pageNum) { mutableFloatStateOf(1f) }
-                    var offset by remember(pageNum) { mutableStateOf(Offset.Zero) }
+                    // Deferred-read zoom & pan states: read ONLY in graphicsLayer + snapshotFlow
+                    // so 144Hz/165Hz/240Hz pinch-zoom & pan trigger ZERO recompositions per frame!
+                    val scaleState = remember(pageNum) { mutableFloatStateOf(1f) }
+                    val offsetState = remember(pageNum) { mutableStateOf(Offset.Zero) }
+                    val boxSizeState = remember(pageNum) { mutableStateOf(IntSize.Zero) }
                     var tileImg by remember(book.assetFile, pageNum) { mutableStateOf<ImageBitmap?>(null) }
-                    var boxSize by remember(pageNum) { mutableStateOf(IntSize.Zero) }
+
+                    val showResetFab by remember(pageNum) { derivedStateOf { scaleState.floatValue > 1.05f } }
+                    val needUltraHd by remember(pageNum) { derivedStateOf { scaleState.floatValue > 1.3f } }
+                    val allowTileOverlay by remember(pageNum) { derivedStateOf { scaleState.floatValue >= 2.0f } }
 
                     LaunchedEffect(book.assetFile, pageNum) {
                         if (pageImg == null) {
                             // Pass 1: ~25ms instant preview so page appears immediately with zero spinner wait
                             val preview = pdfRepository.renderFastPreview(book.assetFile, pageNum)
                             if (preview != null) pageImg = preview
-                            // Pass 2: Crisp HD upgrade in-place (cached in LRU)
+                            // Pass 2: Crisp HD upgrade in-place (cached in LRU as GPU HARDWARE bitmap)
                             val fullHd = pdfRepository.renderPage(book.assetFile, pageNum)
                             if (fullHd != null) pageImg = fullHd
                         }
                     }
 
                     // Pass 3: Trigger 4K Ultra-HD (3840px) Print-Mode re-render when user zooms in
-                    LaunchedEffect(book.assetFile, pageNum, scale > 1.3f) {
-                        if (scale > 1.3f) {
+                    LaunchedEffect(book.assetFile, pageNum, needUltraHd) {
+                        if (needUltraHd) {
                             val uhd = pdfRepository.renderUltraHdPage(book.assetFile, pageNum)
                             if (uhd != null) pageImg = uhd
                         }
                     }
 
                     // Pass 4: 1:1 Native Matrix Viewport Tile Render (up to 8x zoom / 1,200+ DPI)
-                    LaunchedEffect(book.assetFile, pageNum, scale, offset, boxSize) {
-                        tileImg = null
-                        if (scale >= 2.0f && boxSize.width > 64 && boxSize.height > 64) {
-                            delay(120)
-                            tileImg = pdfRepository.renderViewportTile(
-                                assetFile = book.assetFile,
-                                pdfPage1Indexed = pageNum,
-                                viewWidthPx = boxSize.width,
-                                viewHeightPx = boxSize.height,
-                                zoom = scale,
-                                panX = offset.x,
-                                panY = offset.y
-                            )
+                    // Uses snapshotFlow + collectLatest so pan/zoom changes NEVER recompose the page!
+                    LaunchedEffect(book.assetFile, pageNum) {
+                        snapshotFlow {
+                            Triple(scaleState.floatValue, offsetState.value, boxSizeState.value)
+                        }.collectLatest { (sc, off, sz) ->
+                            tileImg = null
+                            if (sc >= 2.0f && sz.width > 64 && sz.height > 64) {
+                                delay(120)
+                                tileImg = pdfRepository.renderViewportTile(
+                                    assetFile = book.assetFile,
+                                    pdfPage1Indexed = pageNum,
+                                    viewWidthPx = sz.width,
+                                    viewHeightPx = sz.height,
+                                    zoom = sc,
+                                    panX = off.x,
+                                    panY = off.y
+                                )
+                            }
                         }
                     }
 
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .onSizeChanged { boxSize = it },
+                            .onSizeChanged { boxSizeState.value = it },
                         contentAlignment = Alignment.Center
                     ) {
                         if (pageImg == null) {
@@ -349,13 +363,13 @@ fun PdfReaderScreen(
                                     .pointerInput(pageNum) {
                                         detectTapGestures(
                                             onDoubleTap = {
-                                                if (scale > 1.2f) {
-                                                    scale = 1f
-                                                    offset = Offset.Zero
-                                                    activeZoomScale = 1f
+                                                if (scaleState.floatValue > 1.2f) {
+                                                    scaleState.floatValue = 1f
+                                                    offsetState.value = Offset.Zero
+                                                    isPageZoomed = false
                                                 } else {
-                                                    scale = 2.2f
-                                                    activeZoomScale = 2.2f
+                                                    scaleState.floatValue = 2.2f
+                                                    isPageZoomed = true
                                                 }
                                             }
                                         )
@@ -366,22 +380,25 @@ fun PdfReaderScreen(
                                             do {
                                                 val event = awaitPointerEvent()
                                                 val pressedCount = event.changes.count { it.pressed }
-                                                if (pressedCount >= 2 || scale > 1.05f) {
+                                                val curScale = scaleState.floatValue
+                                                if (pressedCount >= 2 || curScale > 1.05f) {
                                                     val zoom = event.calculateZoom()
                                                     val pan = event.calculatePan()
-                                                    val newScale = (scale * zoom).coerceIn(1f, 8f)
-                                                    if (newScale != scale || (newScale > 1.05f && pan != Offset.Zero)) {
-                                                        scale = newScale
-                                                        activeZoomScale = newScale
-                                                        if (newScale > 1.05f) {
+                                                    val newScale = (curScale * zoom).coerceIn(1f, 8f)
+                                                    if (newScale != curScale || (newScale > 1.05f && pan != Offset.Zero)) {
+                                                        scaleState.floatValue = newScale
+                                                        val zoomed = newScale > 1.05f
+                                                        if (isPageZoomed != zoomed) isPageZoomed = zoomed
+                                                        if (zoomed) {
+                                                            val curOff = offsetState.value
                                                             val maxX = size.width * (newScale - 1f) / 2f
                                                             val maxY = size.height * (newScale - 1f) / 2f
-                                                            offset = Offset(
-                                                                x = (offset.x + pan.x).coerceIn(-maxX, maxX),
-                                                                y = (offset.y + pan.y).coerceIn(-maxY, maxY)
+                                                            offsetState.value = Offset(
+                                                                x = (curOff.x + pan.x).coerceIn(-maxX, maxX),
+                                                                y = (curOff.y + pan.y).coerceIn(-maxY, maxY)
                                                             )
                                                         } else {
-                                                            offset = Offset.Zero
+                                                            offsetState.value = Offset.Zero
                                                         }
                                                         event.changes.forEach { it.consume() }
                                                     }
@@ -390,13 +407,15 @@ fun PdfReaderScreen(
                                         }
                                     }
                                     .graphicsLayer {
-                                        scaleX = scale
-                                        scaleY = scale
-                                        translationX = offset.x
-                                        translationY = offset.y
+                                        val sc = scaleState.floatValue
+                                        val off = offsetState.value
+                                        scaleX = sc
+                                        scaleY = sc
+                                        translationX = off.x
+                                        translationY = off.y
                                     }
                             )
-                            if (tileImg != null && scale >= 2.0f) {
+                            if (tileImg != null && allowTileOverlay) {
                                 Image(
                                     bitmap = tileImg!!,
                                     contentDescription = null,
@@ -408,12 +427,12 @@ fun PdfReaderScreen(
                             }
                         }
 
-                        if (scale > 1.05f) {
+                        if (showResetFab) {
                             SmallFloatingActionButton(
                                 onClick = {
-                                    scale = 1f
-                                    offset = Offset.Zero
-                                    activeZoomScale = 1f
+                                    scaleState.floatValue = 1f
+                                    offsetState.value = Offset.Zero
+                                    isPageZoomed = false
                                 },
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)

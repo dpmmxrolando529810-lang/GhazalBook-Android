@@ -11,7 +11,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests;" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preload" href="./style.css" as="style" />
+  <link rel="preload" href="./app.js" as="script" />
   <link rel="preload" href="./toc.json" as="fetch" crossorigin />
+  <link rel="prefetch" href="./body.json" as="fetch" crossorigin />
   <title>ဂဇလ်စာအုပ် — Offline Reader</title>
   <link rel="stylesheet" href="./style.css" />
 </head>

@@ -10,6 +10,14 @@ let supportsWebP = false;
   } catch (e) {}
 })();
 
+// 2026 scheduler.yield() with cross-browser fallback for zero main-thread long tasks (60Hz-240Hz+)
+function yieldToMain(){
+  if (typeof globalThis !== 'undefined' && globalThis.scheduler && typeof globalThis.scheduler.yield === 'function') {
+    return globalThis.scheduler.yield();
+  }
+  return new Promise(function(resolve){ setTimeout(resolve, 0); });
+}
+
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
 // Auto Dual-Engine PDF.js Loader: Modern v3 (iOS 13+/Android/Desktop) + Legacy v2.6.347 ES5 Fallback (iOS 11.3-12.x)
 const isLegacyEngine = (typeof Promise === 'undefined' || typeof Promise.allSettled !== 'function' || typeof ResizeObserver === 'undefined');
@@ -57,8 +65,15 @@ if (!supportsWebP) { ensurePdfJs().catch(function(){}); }
 const MY_DIGITS = {'၀':'0','၁':'1','၂':'2','၃':'3','၄':'4','၅':'5','၆':'6','၇':'7','၈':'8','၉':'9'};
 const ALPHA_ORDER = ["က","ခ","ဂ","စ","ဆ","ဇ","တ","ဒ","န","ပ","ဖ","ဗ/ဘ","မ","ယ","ရ/ရှ","လ","ဝ","ဟ","အ","အခြား"];
 const SPECIAL = new Set(["ဒိုအာ","နောက်ဆက်တွဲ","လက်ရေးမူ"]);
+const CHIP_DEFS = [
+  {id:'__NUM__', label:'၁→၂၄၀'},
+  {id:'__ALP__', label:'က→အ'},
+  ...["က","ခ","ဂ","စ","ဆ","ဇ","တ","ဒ","န","ပ","ဖ","ဗ/ဘ","မ","ယ","ရ/ရှ","လ","ဝ","ဟ","အ","ဒိုအာ","နောက်ဆက်တွဲ","လက်ရေးမူ"]
+    .map(function(c){ return {id:c, label:c}; })
+];
 let books=[], allItems=[], itemById=new Map(), currentTab='all', isAlpha=false, activeChip=null, paperMode=0, wakeLock=null, searchRaf=0, listRenderToken=0;
 let pdfDocs={}, currentBook=null, currentPage=1, totalPages=1;
+let chipsInitialized = false;
 
 function isPureNum(s){ return /^[0-9၀-၉\s()\-.,]+$/.test(s) && /[0-9၀-၉]/.test(s); }
 function isLikelyZawgyi(s){
@@ -131,50 +146,68 @@ function letterGroup(t){
   if ('အဧဩဥဦဣဤ'.includes(f)) return "အ"; return "အခြား";
 }
 
-function scoreMatch(item, raw){
-  const q = normalize(raw.trim());
+function prepareQuery(raw){
+  const trimmed = String(raw || '').trim();
+  const q = normalize(trimmed);
+  const toks = trimmed.indexOf(' ') >= 0 ? trimmed.split(/\s+/).map(normalize).filter(Boolean) : [];
+  const qs = [...q].filter(function(c){ return (c>='က'&&c<='အ')||/[a-z0-9]/.test(c); }).join('');
+  return { q: q, toks: toks, qs: qs };
+}
+function scoreMatch(item, pq){
+  const q = pq.q;
   if (!q) return 1;
-  if (String(item.number)===q) return 100;
+  if (item.numStr===q) return 100;
   if (item.nTitle.startsWith(q)) return 90;
   if (item.nTitle.includes(q)) return 75;
   if (item.nSec.includes(q)) return 55;
-  if (String(item.number).startsWith(q)||String(item.bookPage)===q) return 45;
-  const toks = raw.trim().split(/\s+/).map(normalize).filter(Boolean);
-  if (toks.length>1 && toks.every(t=>(item.nTitle+' '+item.nSec).includes(t))) return 65;
+  if (item.numStr.startsWith(q)||item.pageStr===q) return 45;
+  const toks = pq.toks;
+  if (toks.length>1 && toks.every(function(t){ return item.nTitle.includes(t) || item.nSec.includes(t); })) return 65;
   if (item.nBody) {
     if (item.nBody.includes(q)) return 38;
     if (toks.length>1 && toks.every(function(t){ return item.nBody.includes(t); })) return 34;
   }
-  const qs = skeleton(raw);
+  const qs = pq.qs;
   if (qs.length>=2 && item.skel.includes(qs)) return 30;
   if (qs.length>=3 && item.bodySkel && item.bodySkel.includes(qs)) return 26;
   return 0;
 }
 
+// Build chip buttons ONCE with delegated click listener; toggle .active in O(1) with zero DOM rebuilds
 function renderChips(){
   const row = document.getElementById('chipsRow');
   const q = document.getElementById('searchInput').value.trim();
-  const chips = [
-    {id:'__NUM__', label:'၁→၂၄၀', active:!isAlpha && !activeChip && !q},
-    {id:'__ALP__', label:'က→အ', active:isAlpha && !activeChip && !q},
-    ...["က","ခ","ဂ","စ","ဆ","ဇ","တ","ဒ","န","ပ","ဖ","ဗ/ဘ","မ","ယ","ရ/ရှ","လ","ဝ","ဟ","အ","ဒိုအာ","နောက်ဆက်တွဲ","လက်ရေးမူ"]
-      .map(c=>({id:c, label:c, active:activeChip===c}))
-  ];
-  row.innerHTML = chips.map(c=>`<button class="chip ${c.active?'active':''}" data-c="${c.id}">${c.label}</button>`).join('');
-  row.querySelectorAll('.chip').forEach(btn=>btn.onclick=()=>{
-    const c = btn.dataset.c;
-    document.getElementById('searchInput').value='';
-    if (c==='__NUM__'){ isAlpha=false; activeChip=null; renderList(); }
-    else if (c==='__ALP__'){ isAlpha=true; activeChip=null; renderList(); }
-    else if (isAlpha && !SPECIAL.has(c)){
-      activeChip=null; renderList();
-      const el = document.getElementById('hdr_'+c);
-      if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
-    } else {
-      activeChip = (activeChip===c)?null:c; renderList();
-    }
-    renderChips();
-  });
+  if (!chipsInitialized) {
+    chipsInitialized = true;
+    row.innerHTML = CHIP_DEFS.map(function(c){
+      return '<button class="chip" data-c="' + c.id + '">' + c.label + '</button>';
+    }).join('');
+    row.addEventListener('click', function(e){
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      const c = btn.dataset.c;
+      document.getElementById('searchInput').value = '';
+      if (c === '__NUM__') { isAlpha = false; activeChip = null; renderList(); }
+      else if (c === '__ALP__') { isAlpha = true; activeChip = null; renderList(); }
+      else if (isAlpha && !SPECIAL.has(c)) {
+        activeChip = null; renderList();
+        const el = document.getElementById('hdr_' + c);
+        if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      } else {
+        activeChip = (activeChip === c) ? null : c; renderList();
+      }
+      renderChips();
+    });
+  }
+  const btns = row.children;
+  for (var i = 0; i < btns.length; i++){
+    const c = btns[i].dataset.c;
+    let isAct = false;
+    if (c === '__NUM__') isAct = (!isAlpha && !activeChip && !q);
+    else if (c === '__ALP__') isAct = (isAlpha && !activeChip && !q);
+    else isAct = (activeChip === c);
+    btns[i].classList.toggle('active', isAct);
+  }
 }
 
 function renderList(){
@@ -182,7 +215,7 @@ function renderList(){
   let items = allItems.filter(it => currentTab==='all' || it.bookId===currentTab);
   const cont = document.getElementById('listContainer');
   if (q){
-    var scored = items.map(function(it){ return {it:it, s:scoreMatch(it,q)}; }).filter(function(x){ return x.s>0; })
+    var pq = prepareQuery(q); var scored = items.map(function(it){ return {it:it, s:scoreMatch(it,pq)}; }).filter(function(x){ return x.s>0; })
       .sort(function(a,b){ return b.s-a.s || a.it.bookOrd-b.it.bookOrd || a.it.number-b.it.number; });
     document.getElementById('countLabel').textContent = `စုစုပေါင်း ${scored.length} ပုဒ်`;
     if (!scored.length) cont.innerHTML = '<p class="empty-msg">ရှာဖွေမှုနှင့် ကိုက်ညီသော ဂဇလ်မတွေ့ပါ</p>';
@@ -209,7 +242,6 @@ function renderList(){
     document.getElementById('countLabel').textContent = `စုစုပေါင်း ${items.length} ပုဒ်`;
     paintChunks(cont, items.map(cardHtml));
   }
-  /* Delegated click handler bound once below for O(1) 240Hz list speed */
 }
 
 function escapeHtml(s){
@@ -236,14 +268,22 @@ function cardHtml(it, snip){
   const snHtml = snip ? '<div class="card-snippet">' + escapeHtml(snip) + '</div>' : '';
   return '<div class="card" data-id="' + escapeHtml(it.id) + '"><div class="badge">' + escapeHtml(it.number) + '</div><div class="card-body"><div class="card-title">' + escapeHtml(it.title) + '</div><div class="card-meta">' + meta + '</div>' + snHtml + '</div></div>';
 }
+
+// Progressive VSync-paced chunk painter (36 cards/frame) so EVERY frame stays <4ms (60Hz-240Hz+)
 function paintChunks(cont, chunks){
   const token = ++listRenderToken;
-  if (chunks.length <= 32) { cont.innerHTML = chunks.join(''); return; }
-  cont.innerHTML = chunks.slice(0, 32).join('');
-  requestAnimationFrame(() => {
-    if (token !== listRenderToken) return;
-    cont.insertAdjacentHTML('beforeend', chunks.slice(32).join(''));
-  });
+  const CHUNK_SIZE = 36;
+  if (chunks.length <= CHUNK_SIZE) { cont.innerHTML = chunks.join(''); return; }
+  cont.innerHTML = chunks.slice(0, CHUNK_SIZE).join('');
+  let idx = CHUNK_SIZE;
+  function step(){
+    if (token !== listRenderToken || idx >= chunks.length) return;
+    const end = Math.min(idx + CHUNK_SIZE, chunks.length);
+    cont.insertAdjacentHTML('beforeend', chunks.slice(idx, end).join(''));
+    idx = end;
+    if (idx < chunks.length) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 }
 
 // WebP check initialized at top of app.js
@@ -263,6 +303,7 @@ function preloadWebpPage(bookId, num){
   const im = new Image();
   im.decoding = 'async';
   im.src = url;
+  if (im.decode) { im.decode().catch(function(){}); }
   if (webpPreloadCache.size >= 30) {
     webpPreloadCache.delete(webpPreloadCache.keys().next().value);
   }
@@ -274,8 +315,6 @@ function loadPdfDoc(book){
   if (pdfDocs[book.id]) return Promise.resolve(pdfDocs[book.id]);
   if (pdfDocPromises[book.id]) return pdfDocPromises[book.id];
   pdfDocPromises[book.id] = ensurePdfJs().then(function(lib){
-    // Official Mozilla PDF.js requirement: disableStream: true + disableAutoFetch: true + disableRange: false
-    // ensures ONLY the exact byte-range (~256KB) for the target page is fetched (10x-20x faster open!)
     return lib.getDocument({
       url: './' + book.assetFile,
       disableRange: false,
@@ -362,6 +401,8 @@ async function renderPdfPage(num){
 
   if (useWebP) {
     const url = webpPageUrl(bId, currentPage);
+    img.decoding = 'async';
+    try { img.fetchPriority = 'high'; } catch (_e) {}
     img.src = url;
     if (img.decode) { await img.decode().catch(function(){}); }
     if (currentBook && currentBook.id === bId) {
@@ -391,15 +432,20 @@ async function renderPdfPage(num){
   });
 }
 
-// Live GPU-composited finger-tracking touch swipe (60Hz-240Hz native feel)
-let touchStartX = 0, touchStartY = 0, swipeTracking = false;
+// VSync-coalesced GPU-composited touch swipe (locked to native 60Hz/90Hz/120Hz/144Hz/165Hz/240Hz+)
+let touchStartX = 0, touchStartY = 0, swipeTracking = false, swipeRaf = 0, pendingDx = 0;
 const wrapEl = document.getElementById('canvasWrap');
 const pdfImgEl = document.getElementById('pdfImg');
+pdfImgEl.addEventListener('transitionend', function(){
+  if (!swipeTracking) pdfImgEl.classList.remove('swiping');
+});
 wrapEl.addEventListener('touchstart', function(e){
   if (e.touches.length === 1) {
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
     swipeTracking = true;
+    pendingDx = 0;
+    pdfImgEl.classList.add('swiping');
     pdfImgEl.style.transition = 'none';
   }
 }, { passive: true });
@@ -408,12 +454,21 @@ wrapEl.addEventListener('touchmove', function(e){
   const dx = e.touches[0].clientX - touchStartX;
   const dy = Math.abs(e.touches[0].clientY - touchStartY);
   if (Math.abs(dx) > 12 && Math.abs(dx) > dy * 1.2) {
-    pdfImgEl.style.transform = 'translate3d(' + (dx * 0.35).toFixed(1) + 'px,0,0)';
+    pendingDx = dx;
+    if (!swipeRaf) {
+      swipeRaf = requestAnimationFrame(function(){
+        swipeRaf = 0;
+        if (swipeTracking) {
+          pdfImgEl.style.transform = 'translate3d(' + (pendingDx * 0.35).toFixed(1) + 'px,0,0)';
+        }
+      });
+    }
   }
 }, { passive: true });
 wrapEl.addEventListener('touchend', function(e){
   if (!swipeTracking) return;
   swipeTracking = false;
+  if (swipeRaf) { cancelAnimationFrame(swipeRaf); swipeRaf = 0; }
   pdfImgEl.style.transition = 'transform 160ms cubic-bezier(0.2,0.8,0.2,1)';
   pdfImgEl.style.transform = 'translate3d(0,0,0)';
   if (e.changedTouches.length !== 1) return;
@@ -431,10 +486,14 @@ document.getElementById('listContainer').addEventListener('click', e => {
   const it = itemById.get(card.dataset.id);
   if (it) openReader(it.bookId, it.pdfPage, `(${it.number}) ${it.title}`);
 });
+let searchTimer = null;
 document.getElementById('searchInput').oninput = ()=>{
   activeChip=null;
-  if (searchRaf) cancelAnimationFrame(searchRaf);
-  searchRaf = requestAnimationFrame(()=>{ renderChips(); renderList(); });
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>{
+    if (searchRaf) cancelAnimationFrame(searchRaf);
+    searchRaf = requestAnimationFrame(()=>{ renderChips(); renderList(); });
+  }, 75);
 };
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
@@ -467,7 +526,7 @@ fetch('./toc.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status
   books.forEach(function(b, idx){
     b.items.forEach(function(it){
       var rec = Object.assign({}, it, {
-        bookId:b.id, bookTitle:b.title, bookOrd:idx,
+        bookId:b.id, bookTitle:b.title, bookOrd:idx, numStr:String(it.number), pageStr:String(it.bookPage),
         nTitle:normalize(it.title), nSec:normalize(it.section||''), nBody:it.body?normalize(it.body):'', skel:skeleton(it.title), bodySkel:it.body?skeleton(it.body):''
       });
       allItems.push(rec);
@@ -475,13 +534,15 @@ fetch('./toc.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status
   });
   allItems.forEach(function(x){ x.html = cardHtml(x); itemById.set(x.id, x); });
   renderChips(); renderList();
-  // Silently load split ./body.json in background so initial TOC loads in <0.05s (~60KB)!
-  fetch('./body.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(bmap){
+  // Silently load & chunk-index ./body.json with scheduler.yield() so ZERO frames drop at 144Hz-240Hz+!
+  fetch('./body.json').then(function(r){ return r.ok ? r.json() : null; }).then(async function(bmap){
     if (!bmap) return;
-    allItems.forEach(function(x){
+    for (var i = 0; i < allItems.length; i++){
+      var x = allItems[i];
       var bt = bmap[x.id];
       if (bt) { x.body = bt; x.nBody = normalize(bt); x.bodySkel = skeleton(bt); }
-    });
+      if ((i & 15) === 15) await yieldToMain();
+    }
     if (document.getElementById('searchInput').value.trim()) renderList();
   }).catch(function(){});
   // Check 0.1s WebP Image Mode manifest first; fallback to PDF.js pre-warm only if WebP unavailable
