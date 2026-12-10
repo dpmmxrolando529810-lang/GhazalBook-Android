@@ -83,7 +83,7 @@ def call_gemini_batch(api_key: str, model: str, page_b64_list, handwritten: bool
     }
     # Keep thinking minimal on Gemini 3/4 so OCR responds in ~8-20s instead of timing out
     if model.startswith(("gemini-3", "gemini-4")):
-        gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW"}
 
     payload = {
         "contents": [{"parts": parts}],

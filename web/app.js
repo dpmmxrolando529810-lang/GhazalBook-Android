@@ -325,13 +325,13 @@ function rasterizePage(bookId, num){
 }
 async function _doRasterizePage(bookId, num, key){
   const page = await pdfDocs[bookId].getPage(num);
-  const dpr = isLegacyEngine ? Math.min(window.devicePixelRatio || 1.5, 1.5) : Math.min(window.devicePixelRatio || 2, 2.5);
-  const vp = page.getViewport({ scale: (isLegacyEngine ? 1.15 : 1.35) * dpr });
+  const dpr = isLegacyEngine ? Math.min(window.devicePixelRatio || 1.5, 2.0) : Math.min(window.devicePixelRatio || 2, 3.0);
+  const vp = page.getViewport({ scale: (isLegacyEngine ? 1.5 : 2.0) * dpr });
   let url;
   if (!isLegacyEngine && typeof OffscreenCanvas !== 'undefined') {
     const oc = new OffscreenCanvas(Math.ceil(vp.width), Math.ceil(vp.height));
     await page.render({ canvasContext: oc.getContext('2d', { alpha: false }), viewport: vp }).promise;
-    const blob = await oc.convertToBlob({ type: 'image/jpeg', quality: 0.90 });
+    const blob = await oc.convertToBlob({ type: 'image/jpeg', quality: 0.96 });
     url = URL.createObjectURL(blob);
   } else {
     const c = document.createElement('canvas');

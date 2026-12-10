@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -288,6 +290,8 @@ fun PdfReaderScreen(
                     }
                     var scale by remember(pageNum) { mutableFloatStateOf(1f) }
                     var offset by remember(pageNum) { mutableStateOf(Offset.Zero) }
+                    var tileImg by remember(book.assetFile, pageNum) { mutableStateOf<ImageBitmap?>(null) }
+                    var boxSize by remember(pageNum) { mutableStateOf(IntSize.Zero) }
 
                     LaunchedEffect(book.assetFile, pageNum) {
                         if (pageImg == null) {
@@ -300,8 +304,35 @@ fun PdfReaderScreen(
                         }
                     }
 
+                    // Pass 3: Trigger 4K Ultra-HD (3840px) Print-Mode re-render when user zooms in
+                    LaunchedEffect(book.assetFile, pageNum, scale > 1.3f) {
+                        if (scale > 1.3f) {
+                            val uhd = pdfRepository.renderUltraHdPage(book.assetFile, pageNum)
+                            if (uhd != null) pageImg = uhd
+                        }
+                    }
+
+                    // Pass 4: 1:1 Native Matrix Viewport Tile Render (up to 8x zoom / 1,200+ DPI)
+                    LaunchedEffect(book.assetFile, pageNum, scale, offset, boxSize) {
+                        tileImg = null
+                        if (scale >= 2.0f && boxSize.width > 64 && boxSize.height > 64) {
+                            delay(120)
+                            tileImg = pdfRepository.renderViewportTile(
+                                assetFile = book.assetFile,
+                                pdfPage1Indexed = pageNum,
+                                viewWidthPx = boxSize.width,
+                                viewHeightPx = boxSize.height,
+                                zoom = scale,
+                                panX = offset.x,
+                                panY = offset.y
+                            )
+                        }
+                    }
+
                     Box(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .onSizeChanged { boxSize = it },
                         contentAlignment = Alignment.Center
                     ) {
                         if (pageImg == null) {
@@ -311,7 +342,7 @@ fun PdfReaderScreen(
                                 bitmap = pageImg!!,
                                 contentDescription = "PDF Page $pageNum",
                                 contentScale = ContentScale.Fit,
-                                filterQuality = FilterQuality.Medium,
+                                filterQuality = FilterQuality.High,
                                 colorFilter = activeFilter,
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -338,7 +369,7 @@ fun PdfReaderScreen(
                                                 if (pressedCount >= 2 || scale > 1.05f) {
                                                     val zoom = event.calculateZoom()
                                                     val pan = event.calculatePan()
-                                                    val newScale = (scale * zoom).coerceIn(1f, 4f)
+                                                    val newScale = (scale * zoom).coerceIn(1f, 8f)
                                                     if (newScale != scale || (newScale > 1.05f && pan != Offset.Zero)) {
                                                         scale = newScale
                                                         activeZoomScale = newScale
@@ -365,6 +396,16 @@ fun PdfReaderScreen(
                                         translationY = offset.y
                                     }
                             )
+                            if (tileImg != null && scale >= 2.0f) {
+                                Image(
+                                    bitmap = tileImg!!,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.FillBounds,
+                                    filterQuality = FilterQuality.High,
+                                    colorFilter = activeFilter,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
                         }
 
                         if (scale > 1.05f) {

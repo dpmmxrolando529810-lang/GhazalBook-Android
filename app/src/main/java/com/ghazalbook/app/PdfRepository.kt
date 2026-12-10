@@ -3,6 +3,7 @@ package com.ghazalbook.app
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.LruCache
@@ -19,6 +20,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.min
 
 private data class CachedPage(
     val imageBitmap: ImageBitmap,
@@ -35,16 +37,21 @@ class PdfRepository(private val context: Context) {
     private val holders = ConcurrentHashMap<String, BookRendererHolder>()
     private val openMutex = Mutex()
 
+    // 2x supersampled base width (up to 2400px) + 3840px 4K UHD zoom cap (safely under 4096px GPU texture limit)
     private val fullRenderWidthPx: Int =
-        context.resources.displayMetrics.widthPixels.coerceIn(720, 1200)
-    private val previewRenderWidthPx: Int =
-        (fullRenderWidthPx / 2).coerceIn(400, 560)
+        (context.resources.displayMetrics.widthPixels * 2).coerceIn(1800, 2400)
+    private val previewRenderWidthPx: Int = 600
+    private val maxBaseLongEdgePx: Int = 3400
+    private val maxUltraHdLongEdgePx: Int = 3840
 
     private val pageCache = object : LruCache<String, CachedPage>(
-        (Runtime.getRuntime().maxMemory() / 1024 / 3).toInt().coerceAtLeast(48 * 1024)
+        (Runtime.getRuntime().maxMemory() / 1024 / 3).toInt().coerceAtLeast(64 * 1024)
     ) {
         override fun sizeOf(key: String, value: CachedPage): Int = value.sizeKb
     }
+
+    // Dedicated 1-slot cache for 4K Ultra-HD zoomed page so memory stays safe on every device
+    private val ultraHdCache = LruCache<String, ImageBitmap>(1)
 
     suspend fun loadBooks(): List<BookInfo> = withContext(Dispatchers.IO) {
         val jsonStr = context.assets.open("toc.json").bufferedReader().use { it.readText() }
@@ -101,9 +108,6 @@ class PdfRepository(private val context: Context) {
         result
     }
 
-    /**
-     * Pre-warms BOTH books in parallel on IO threads so switching books & opening any page is instant.
-     */
     suspend fun warmUpBooks(books: List<BookInfo>): Unit = withContext(Dispatchers.IO) {
         coroutineScope {
             books.map { book ->
@@ -167,7 +171,7 @@ class PdfRepository(private val context: Context) {
     }
 
     /**
-     * Pass 1: Ultra-fast ~25ms preview (4x fewer pixels) for zero-spinner instant page appearance.
+     * Pass 1: Ultra-fast ~25ms preview so page appears immediately with zero spinner wait.
      */
     suspend fun renderFastPreview(assetFile: String, pdfPage1Indexed: Int): ImageBitmap? =
         withContext(Dispatchers.IO) {
@@ -192,7 +196,7 @@ class PdfRepository(private val context: Context) {
         }
 
     /**
-     * Pass 2: Full crisp HD render + off-thread GPU texture upload (prepareToDraw) cached in LRU.
+     * Pass 2: 2x Supersampled Print-Mode Full HD render (up to 2400px wide, 3400px long edge).
      */
     suspend fun renderPage(assetFile: String, pdfPage1Indexed: Int): ImageBitmap? =
         withContext(Dispatchers.IO) {
@@ -203,13 +207,16 @@ class PdfRepository(private val context: Context) {
                 pageCache.get(cacheKey)?.let { return@withLock it.imageBitmap }
                 val pageIdx = (pdfPage1Indexed - 1).coerceIn(0, holder.renderer.pageCount - 1)
                 holder.renderer.openPage(pageIdx).use { page ->
-                    val scale = (fullRenderWidthPx.toFloat() / page.width.coerceAtLeast(1))
-                        .coerceIn(1.0f, 2.5f)
-                    val w = (page.width * scale).toInt().coerceAtLeast(1)
-                    val h = (page.height * scale).toInt().coerceAtLeast(1)
+                    val pw = page.width.coerceAtLeast(1).toFloat()
+                    val ph = page.height.coerceAtLeast(1).toFloat()
+                    val widthScale = fullRenderWidthPx.toFloat() / pw
+                    val longEdgeScale = maxBaseLongEdgePx.toFloat() / maxOf(pw, ph)
+                    val scale = min(widthScale, longEdgeScale).coerceIn(1.0f, 4.5f)
+                    val w = (pw * scale).toInt().coerceAtLeast(1)
+                    val h = (ph * scale).toInt().coerceAtLeast(1)
                     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     bmp.eraseColor(Color.WHITE)
-                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
                     bmp.prepareToDraw()
                     val img = bmp.asImageBitmap()
                     pageCache.put(cacheKey, CachedPage(img, bmp.byteCount / 1024))
@@ -218,7 +225,86 @@ class PdfRepository(private val context: Context) {
             }
         }
 
+    /**
+     * Pass 3: 100% Physical-Maximum 4K UHD Print-Mode render (3840px long edge) triggered on zoom.
+     */
+    suspend fun renderUltraHdPage(assetFile: String, pdfPage1Indexed: Int): ImageBitmap? =
+        withContext(Dispatchers.IO) {
+            val cacheKey = "${assetFile}_uhd_$pdfPage1Indexed"
+            ultraHdCache.get(cacheKey)?.let { return@withContext it }
+            val holder = getOrOpenHolder(assetFile) ?: return@withContext null
+            holder.mutex.withLock {
+                ultraHdCache.get(cacheKey)?.let { return@withLock it }
+                val pageIdx = (pdfPage1Indexed - 1).coerceIn(0, holder.renderer.pageCount - 1)
+                try {
+                    holder.renderer.openPage(pageIdx).use { page ->
+                        val pw = page.width.coerceAtLeast(1).toFloat()
+                        val ph = page.height.coerceAtLeast(1).toFloat()
+                        val scale = (maxUltraHdLongEdgePx.toFloat() / maxOf(pw, ph)).coerceIn(1.5f, 6.0f)
+                        val w = (pw * scale).toInt().coerceAtLeast(1)
+                        val h = (ph * scale).toInt().coerceAtLeast(1)
+                        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                        bmp.eraseColor(Color.WHITE)
+                        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                        bmp.prepareToDraw()
+                        val img = bmp.asImageBitmap()
+                        ultraHdCache.put(cacheKey, img)
+                        img
+                    }
+                } catch (_: OutOfMemoryError) {
+                    null
+                }
+            }
+        }
+
+
+    /**
+     * Pass 4: True 1:1 Native Matrix Viewport Tile Render (up to 8x zoom / 1,200+ DPI effective).
+     * Renders ONLY the visible zoomed viewport rectangle directly into exact physical screen pixels.
+     */
+    suspend fun renderViewportTile(
+        assetFile: String,
+        pdfPage1Indexed: Int,
+        viewWidthPx: Int,
+        viewHeightPx: Int,
+        zoom: Float,
+        panX: Float,
+        panY: Float
+    ): ImageBitmap? = withContext(Dispatchers.IO) {
+        if (viewWidthPx < 64 || viewHeightPx < 64 || zoom < 1.8f) return@withContext null
+        val holder = getOrOpenHolder(assetFile) ?: return@withContext null
+        holder.mutex.withLock {
+            val pageIdx = (pdfPage1Indexed - 1).coerceIn(0, holder.renderer.pageCount - 1)
+            try {
+                holder.renderer.openPage(pageIdx).use { page ->
+                    val pw = page.width.coerceAtLeast(1).toFloat()
+                    val ph = page.height.coerceAtLeast(1).toFloat()
+                    val vw = viewWidthPx.coerceAtMost(2800).toFloat()
+                    val vh = viewHeightPx.coerceAtMost(3200).toFloat()
+                    val fitScale = min(vw / pw, vh / ph)
+                    val baseW = pw * fitScale
+                    val baseH = ph * fitScale
+                    val totalScale = fitScale * zoom
+                    val tx = (vw - baseW * zoom) / 2f + panX * (vw / viewWidthPx.toFloat())
+                    val ty = (vh - baseH * zoom) / 2f + panY * (vh / viewHeightPx.toFloat())
+                    val matrix = Matrix().apply {
+                        postScale(totalScale, totalScale)
+                        postTranslate(tx, ty)
+                    }
+                    val bmp = Bitmap.createBitmap(vw.toInt(), vh.toInt(), Bitmap.Config.ARGB_8888)
+                    bmp.eraseColor(Color.WHITE)
+                    page.render(bmp, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                    bmp.prepareToDraw()
+                    bmp.asImageBitmap()
+                }
+            } catch (_: OutOfMemoryError) {
+                null
+            }
+        }
+    }
+
     fun close() {
+        ultraHdCache.evictAll()
         for ((_, holder) in holders) {
             try {
                 holder.renderer.close()
